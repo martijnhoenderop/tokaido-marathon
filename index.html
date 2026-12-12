@@ -2576,29 +2576,69 @@ body::before{
   }
   function saveLbs(l) { Store.set(KEY, JSON.stringify(l)); }
 
-  // --- Shared Google Drive Database Adapter (Google Sheets via Apps Script) ---
+  // --- Shared Cloud Database Adapter (Gratis Firebase Realtime DB Spark Plan + Drive fallback) ---
+  // Vul hieronder jouw gratis Firebase Realtime Database URL in (bijv. https://jouw-project-default-rtdb.europe-west1.firebasedatabase.app)
+  const FIREBASE_DB_URL = '';
+
   const CloudDB = (() => {
-    const apiParam = (() => { try { return new URLSearchParams(location.search).get('api') || ''; } catch (_) { return ''; } })();
+    function normFbUrl(raw) {
+      const s = String(raw || '').trim().replace(/\/+$/, '');
+      if (!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(s)) return '';
+      return s;
+    }
+    const qs = (() => { try { return new URLSearchParams(location.search); } catch (_) { return new URLSearchParams(); } })();
+    const apiParam = qs.get('api') || '';
+    const fbFromQs = normFbUrl(qs.get('fb') || '');
+    if (fbFromQs) Store.set('ukiyoe_fb_url', fbFromQs);
+    let fbUrl = normFbUrl(FIREBASE_DB_URL) || fbFromQs || normFbUrl(Store.get('ukiyoe_fb_url') || '');
+
     const hasGAS = () => typeof window.google !== 'undefined' && window.google.script && window.google.script.run;
-    const isOnline = () => hasGAS() || !!apiParam;
+    const hasFB = () => !!fbUrl;
+    const isOnline = () => hasFB() || hasGAS() || !!apiParam;
 
     function setBadge(txt, ok = true) {
       const el = $('db-status');
       if (el) { el.textContent = txt; el.style.color = ok ? 'var(--pine)' : 'var(--indigo)'; }
     }
+    function normList(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : Object.values(raw);
+      return arr
+        .filter(e => e && typeof e === 'object' && e.id && !isNaN(Number(e.sec)) && Number(e.sec) > 0)
+        .map(e => ({
+          id: String(e.id),
+          name: String(e.name || 'Loper').slice(0, 22),
+          gender: e.gender === 'man' ? 'man' : 'vrouw',
+          sec: Number(e.sec),
+          splits: Array.isArray(e.splits) ? e.splits.map(Number).filter(n => !isNaN(n)) : [],
+          won: Number(e.won || 0),
+          fail: Number(e.fail || 0),
+          date: String(e.date || '')
+        }))
+        .sort((a, b) => a.sec - b.sec)
+        .slice(0, 100);
+    }
     function applyRemote(data) {
-      if (!data || typeof data !== 'object') return;
       const clean = {
-        makkelijk: Array.isArray(data.makkelijk) ? data.makkelijk : [],
-        normaal: Array.isArray(data.normaal) ? data.normaal : [],
-        moeilijk: Array.isArray(data.moeilijk) ? data.moeilijk : []
+        makkelijk: normList(data && data.makkelijk),
+        normaal: normList(data && data.normaal),
+        moeilijk: normList(data && data.moeilijk)
       };
       saveLbs(clean);
       refreshStart();
       if (S.scr === 'fin') renderLb('fin-lb', S.diff, S.savedId);
     }
+    function safeKey(id) {
+      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('r_' + Date.now());
+    }
     function sync() {
-      if (hasGAS()) {
+      if (hasFB()) {
+        setBadge('🔥 Laden...', false);
+        return fetch(`${fbUrl}/leaderboards.json`)
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(res => { applyRemote(res || {}); setBadge('🔥 Live DB', true); })
+          .catch(() => setBadge('💾 Lokaal (offline)', false));
+      } else if (hasGAS()) {
         setBadge('☁️ Laden...', false);
         window.google.script.run
           .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Drive DB live', true); })
@@ -2606,16 +2646,38 @@ body::before{
           .getLeaderboards();
       } else if (apiParam) {
         setBadge('☁️ Laden...', false);
-        fetch(apiParam + (apiParam.includes('?') ? '&' : '?') + 'api=1')
+        return fetch(apiParam + (apiParam.includes('?') ? '&' : '?') + 'api=1')
           .then(r => r.json())
           .then(res => { applyRemote(res); setBadge('☁️ Drive DB live', true); })
           .catch(() => setBadge('💾 Lokaal (offline)', false));
       } else {
         setBadge('💾 Lokaal', false);
       }
+      return Promise.resolve();
     }
     function saveRun(diff, entry) {
-      if (hasGAS()) {
+      if (hasFB()) {
+        setBadge('🔥 Opslaan...', false);
+        const key = safeKey(entry.id);
+        const payload = {
+          id: key,
+          name: String(entry.name || 'Loper').trim().slice(0, 22) || 'Loper',
+          gender: entry.gender === 'man' ? 'man' : 'vrouw',
+          sec: Number(entry.sec),
+          splits: Array.isArray(entry.splits) ? entry.splits.slice(0, 40) : [],
+          won: Number(entry.won || 0),
+          fail: Number(entry.fail || 0),
+          date: String(entry.date || '')
+        };
+        return fetch(`${fbUrl}/leaderboards/${diff}/${key}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return sync(); })
+          .then(() => setBadge('🔥 Opgeslagen!', true))
+          .catch(() => setBadge('⚠️ Alleen lokaal', false));
+      } else if (hasGAS()) {
         setBadge('☁️ Opslaan...', false);
         window.google.script.run
           .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Opgeslagen in Drive!', true); })
@@ -2623,23 +2685,45 @@ body::before{
           .saveRun(diff, entry);
       } else if (apiParam) {
         setBadge('☁️ Opslaan...', false);
-        fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'save', diff, entry }) })
+        return fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'save', diff, entry }) })
           .then(r => r.json())
           .then(res => { applyRemote(res); setBadge('☁️ Opgeslagen in Drive!', true); })
           .catch(() => setBadge('⚠️ Alleen lokaal', false));
       }
+      return Promise.resolve();
     }
     function renameRun(diff, id, name) {
-      if (hasGAS()) {
+      const cleanName = String(name || '').trim().slice(0, 22);
+      if (!cleanName) return Promise.resolve();
+      if (hasFB()) {
+        const key = safeKey(id);
+        return fetch(`${fbUrl}/leaderboards/${diff}/${key}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cleanName })
+        })
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return sync(); })
+          .then(() => setBadge('🔥 Naam bijgewerkt', true))
+          .catch(() => {});
+      } else if (hasGAS()) {
         window.google.script.run
           .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Naam bijgewerkt', true); })
-          .renameRun(diff, id, name);
+          .renameRun(diff, id, cleanName);
       } else if (apiParam) {
-        fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'rename', diff, id, name }) })
+        return fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'rename', diff, id, name: cleanName }) })
           .then(r => r.json()).then(applyRemote).catch(() => {});
       }
+      return Promise.resolve();
     }
-    return { sync, saveRun, renameRun, isOnline };
+    function setFirebaseUrl(url) {
+      const n = normFbUrl(url);
+      if (!n) return false;
+      fbUrl = n;
+      Store.set('ukiyoe_fb_url', n);
+      sync();
+      return true;
+    }
+    return { sync, saveRun, renameRun, setFirebaseUrl, isOnline, normList };
   })();
 
   function getSorted(d) { return (loadLbs()[d] || []).slice().sort((a, b) => a.sec - b.sec); }
@@ -2810,7 +2894,7 @@ body::before{
   }
 
   // Expose minimal verification hook for automated checks
-  window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng };
+  window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng, CloudDB };
 
   function init() {
     const sn = Store.get('ukiyoe_name'); if (sn) $('name-in').value = sn;
