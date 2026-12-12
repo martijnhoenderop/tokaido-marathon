@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Tōkaidō Marathon — Ukiyo-e Hardloopspel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23c73c2a' stroke='%231b1a1e' stroke-width='4'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' font-weight='bold' fill='%23f4ecda' text-anchor='middle'%3E%E8%B5%B0%3C/text%3E%3C/svg%3E" />
+<style>
+:root{
+  --washi:#f4ecda;--washi-d:#e6d8bc;--sumi:#1b1a1e;--sumi-s:#3a373d;
+  --indigo:#1e4266;--indigo-l:#35678f;--verm:#c73c2a;--verm-d:#9c2b1d;
+  --ochre:#d19632;--ochre-l:#ebbf65;--pine:#345e45;--pine-l:#568567;
+  --sakura:#e9a3ab;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;width:100%;min-height:100%;
+  background:var(--washi);color:var(--sumi);
+  font-family:'Hiragino Mincho ProN','Yu Mincho','Georgia','Palatino Linotype',serif;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  touch-action:manipulation;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.42;
+  background-image:radial-gradient(rgba(130,105,70,.16) 1px,transparent 1px),
+    linear-gradient(125deg,rgba(255,250,238,.55),rgba(215,196,160,.35));
+  background-size:20px 20px,100% 100%;
+}
+#app{
+  position:relative;z-index:1;max-width:980px;margin:0 auto;
+  padding:10px 10px calc(24px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:10px;
+}
+.top-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;background:linear-gradient(90deg,var(--indigo),#28557d,var(--indigo));
+  color:var(--washi);border:2.5px solid var(--sumi);box-shadow:3px 3px 0 rgba(27,26,30,.28);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.hanko{
+  width:34px;height:34px;background:var(--verm);color:var(--washi);
+  border:2px solid var(--washi);border-radius:4px;display:flex;align-items:center;
+  justify-content:center;font-weight:900;font-size:15px;transform:rotate(-2deg);flex-shrink:0;
+}
+.brand h1{margin:0;font-size:18px;line-height:1.15;letter-spacing:.03em;}
+.brand small{display:block;font-size:11.5px;color:#d6e4ec;}
+.top-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.card{
+  background:linear-gradient(180deg,#f9f3e5,var(--washi));
+  border:2.5px solid var(--sumi);box-shadow:3px 3px 0 rgba(27,26,30,.22);
+  padding:13px 14px;
+}
+.panel-h{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--sumi);
+  font-size:15.5px;font-weight:800;
+}
+.badge{
+  display:inline-flex;align-items:center;padding:2px 8px;background:var(--verm);
+  color:var(--washi);border:2px solid var(--sumi);font-size:11.5px;font-weight:800;
+  box-shadow:2px 2px 0 var(--sumi);
+}
+.uk-btn{
+  appearance:none;-webkit-appearance:none;font-family:inherit;font-weight:800;
+  font-size:14px;min-height:44px;padding:9px 14px;border:2.5px solid var(--sumi);
+  background:var(--washi);color:var(--sumi);cursor:pointer;
+  box-shadow:3px 3px 0 var(--sumi);display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.uk-btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sumi);}
+.uk-btn:disabled{opacity:.45;}
+.uk-btn-p{background:var(--verm);color:var(--washi);}
+.uk-btn-i{background:var(--indigo);color:var(--washi);}
+.uk-btn-g{background:var(--pine);color:var(--washi);}
+.uk-btn-sm{min-height:36px;font-size:12px;padding:6px 10px;box-shadow:2px 2px 0 var(--sumi);}
+.screen{display:none;flex-direction:column;gap:10px;}
+.screen.active{display:flex;}
+.hero{position:relative;overflow:hidden;border:2.5px solid var(--sumi);background:var(--washi);box-shadow:4px 4px 0 rgba(27,26,30,.24);}
+.hero-canvas{display:block;width:100%;height:185px;}
+.hero-ov{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:12px 14px;background:linear-gradient(180deg,rgba(244,236,218,.04) 28%,rgba(27,26,30,.76) 100%);
+  color:var(--washi);pointer-events:none;
+}
+.hero-ov h2{margin:0;font-size:clamp(18px,4.5vw,28px);text-shadow:2px 2px 0 var(--sumi);}
+.hero-ov p{margin:3px 0 0;font-size:12.5px;color:#f3e8d2;text-shadow:1px 1px 0 var(--sumi);}
+.setup-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;}
+@media(max-width:720px){.setup-grid{grid-template-columns:1fr;}.hero-canvas{height:155px;}}
+.lbl{display:block;font-size:13px;font-weight:800;margin-bottom:5px;}
+.uk-input{
+  width:100%;font-family:inherit;font-size:16px;font-weight:700;padding:10px 12px;
+  background:#fffdf7;color:var(--sumi);border:2.5px solid var(--sumi);border-radius:0;
+  -webkit-appearance:none;user-select:text;-webkit-user-select:text;
+}
+.uk-input:focus{outline:none;border-color:var(--verm);background:#fff;}
+.c-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.c-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.c-card{
+  border:2.5px solid var(--sumi);background:#faf4e6;padding:8px 6px;cursor:pointer;
+  text-align:center;box-shadow:3px 3px 0 var(--sumi);touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
+}
+.c-card.sel{background:var(--indigo);color:var(--washi);box-shadow:3px 3px 0 var(--verm);}
+.c-card.sel small{color:#d6e4ec;}
+.c-card strong{display:block;font-size:14px;margin-top:2px;}
+.c-card small{font-size:11.5px;color:var(--sumi-s);}
+.prev-cv{display:block;margin:0 auto;width:64px;height:68px;}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:600px){.hud{grid-template-columns:1fr 1fr;}}
+.hud-b{background:#faf3e3;border:2px solid var(--sumi);padding:7px 10px;box-shadow:2px 2px 0 var(--sumi);}
+.hud-l{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--sumi-s);}
+.hud-v{font-size:17px;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:1px;}
+.hud-s{font-size:11.5px;font-weight:700;}
+.st-ok{color:var(--pine);}.st-bad{color:var(--verm);}.st-solo{color:var(--indigo);}
+.prog-bar{width:100%;height:14px;background:var(--washi-d);border:2px solid var(--sumi);overflow:hidden;}
+.prog-fill{height:100%;background:repeating-linear-gradient(-45deg,var(--verm),var(--verm) 8px,#d8523f 8px,#d8523f 16px);transition:width .3s ease;}
+.track-stage{border:2.5px solid var(--sumi);background:var(--washi);box-shadow:4px 4px 0 rgba(27,26,30,.24);overflow:hidden;}
+#trackCanvas{display:block;width:100%;height:260px;}
+@media(max-width:520px){#trackCanvas{height:215px;}}
+.track-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f5ebd5;border-top:2.5px solid var(--sumi);flex-wrap:wrap;}
+.mood-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:2px solid var(--sumi);font-size:12px;font-weight:800;background:var(--washi);}
+/* Minigame Shell */
+.mg-shell{border:2.5px solid var(--sumi);background:#f7f0df;box-shadow:4px 4px 0 rgba(27,26,30,.26);display:flex;flex-direction:column;}
+.mg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--indigo);color:var(--washi);border-bottom:2.5px solid var(--sumi);flex-wrap:wrap;}
+.mg-num{background:var(--verm);color:var(--washi);border:1.5px solid var(--washi);padding:2px 7px;font-weight:800;font-size:11.5px;}
+.mg-title{margin:0;font-size:16.5px;font-weight:800;}
+.mg-timer{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:900;padding:3px 9px;background:var(--washi);color:var(--sumi);border:2px solid var(--sumi);min-width:68px;text-align:center;}
+.mg-timer.urg{background:var(--verm);color:var(--washi);}
+.mg-inst{padding:8px 12px;background:#ede0c5;border-bottom:2px solid var(--sumi);font-size:13.5px;font-weight:700;display:flex;flex-direction:column;gap:3px;}
+.mg-vars{font-size:11.5px;color:var(--indigo);font-weight:700;}
+.mg-arena{
+  position:relative;min-height:310px;padding:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(circle at 50% 0%,rgba(235,191,101,.16),transparent 65%),var(--washi);
+  overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.mg-cv{
+  border:2.5px solid var(--sumi);background:#faf4e6;width:100%;height:auto;display:block;
+  cursor:pointer;touch-action:none;-webkit-touch-callout:none;
+  box-shadow:3px 3px 0 rgba(27,26,30,.2);
+}
+.mg-stat{font-size:13.5px;font-weight:800;color:var(--indigo);text-align:center;min-height:20px;}
+.mg-grid{display:grid;gap:8px;width:100%;max-width:580px;}
+.mg-tile{
+  border:2.5px solid var(--sumi);background:#fbf5e6;padding:10px 6px;min-height:54px;
+  font-family:inherit;font-weight:800;font-size:13.5px;color:var(--sumi);cursor:pointer;
+  box-shadow:2.5px 2.5px 0 var(--sumi);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
+}
+.mg-tile:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sumi);}
+.mg-tile.good{background:#d8eadc;border-color:var(--pine);}
+.mg-tile.bad{background:#f5d3ce;border-color:var(--verm);}
+.mg-tile.hi{background:var(--ochre-l);box-shadow:0 0 0 3px var(--verm);}
+.mg-meter{width:100%;max-width:440px;height:24px;background:var(--washi-d);border:2.5px solid var(--sumi);overflow:hidden;}
+.mg-mfill{height:100%;background:var(--pine);transition:width .08s linear;}
+.mg-res{position:absolute;inset:0;background:rgba(27,26,30,.74);display:flex;align-items:center;justify-content:center;z-index:20;padding:14px;}
+.mg-rcard{background:var(--washi);border:3px solid var(--sumi);box-shadow:6px 6px 0 var(--sumi);padding:18px 22px;text-align:center;max-width:380px;width:100%;}
+.stamp{display:inline-block;padding:3px 12px;border:3px solid var(--verm);color:var(--verm);font-size:19px;font-weight:900;transform:rotate(-3deg);margin-bottom:8px;}
+.stamp.ok{border-color:var(--pine);color:var(--pine);}
+/* Leaderboards & Modal */
+.lb-tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.lb-tab{font-family:inherit;font-size:12px;font-weight:800;padding:6px 10px;border:2px solid var(--sumi);background:var(--washi-d);color:var(--sumi);cursor:pointer;touch-action:manipulation;}
+.lb-tab.active{background:var(--verm);color:var(--washi);}
+.lb-wrap{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--sumi);background:#fbf6ea;}
+.lb-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.lb-tbl th{position:sticky;top:0;background:var(--indigo);color:var(--washi);text-align:left;padding:7px 8px;font-size:11.5px;}
+.lb-tbl td{padding:7px 8px;border-bottom:1px solid rgba(27,26,30,.16);}
+.lb-tbl tr.cur{background:rgba(209,150,50,.26);font-weight:800;}
+.lb-tbl tr.wr td:first-child{color:var(--verm);font-weight:900;}
+.lb-empty{padding:18px 12px;text-align:center;color:var(--sumi-s);font-style:italic;font-size:13px;}
+.fin-hero{text-align:center;padding:14px;background:linear-gradient(180deg,#faf2df,#f1e2c1);border:2.5px solid var(--sumi);box-shadow:4px 4px 0 var(--sumi);}
+.fin-time{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(30px,8vw,46px);font-weight:900;color:var(--indigo);margin:4px 0;}
+.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.chip{background:var(--washi);border:2px solid var(--sumi);padding:4px 9px;font-size:12px;font-weight:700;}
+.modal-bg{position:fixed;inset:0;background:rgba(27,26,30,.72);z-index:100;display:none;align-items:center;justify-content:center;padding:12px;}
+.modal-bg.open{display:flex;}
+.modal-box{background:var(--washi);border:3px solid var(--sumi);box-shadow:6px 6px 0 var(--sumi);max-width:740px;width:100%;max-height:85vh;display:flex;flex-direction:column;}
+.modal-body{padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px;}
+.cat-it{border:1.5px solid var(--sumi);background:#fbf5e7;padding:7px 8px;font-size:12px;}
+.cat-it strong{display:block;color:var(--indigo);}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="hanko">走</div>
+      <div>
+        <h1>Tōkaidō Marathon</h1>
+        <small>42,2 km Ukiyo-e • 54 Unieke Minigames</small>
+      </div>
+    </div>
+    <div class="top-btns">
+      <button id="btn-cat" class="uk-btn uk-btn-sm" type="button">📜 54 Spellen</button>
+      <button id="btn-mute" class="uk-btn uk-btn-sm" type="button">🔊 Geluid</button>
+    </div>
+  </header>
+
+  <!-- START -->
+  <section id="scr-start" class="screen active">
+    <div class="hero">
+      <canvas id="heroCanvas" class="hero-canvas"></canvas>
+      <div class="hero-ov">
+        <h2>Ren naar het Wereldrecord in Edo-stijl</h2>
+        <p>54 hardloop-minigames in willekeurige volgorde, dynamisch weer en tot 25 recordhouders als tegenstanders!</p>
+      </div>
+    </div>
+    <div class="setup-grid">
+      <div class="card">
+        <div class="panel-h"><span>1. Kies Loper &amp; Niveau</span><span class="badge">42.2 KM</span></div>
+        <div style="margin-bottom:11px">
+          <label class="lbl" for="name-in">Jouw naam (uitslagenlijst):</label>
+          <input id="name-in" class="uk-input" type="text" maxlength="22" placeholder="Vul je naam in..." autocomplete="off" />
+        </div>
+        <div style="margin-bottom:11px">
+          <span class="lbl">Kies karakter:</span>
+          <div class="c-row2">
+            <div class="c-card sel" data-gender="vrouw" role="button" tabindex="0">
+              <canvas id="prev-vrouw" class="prev-cv"></canvas>
+              <strong>Vrouw</strong><small>Vermiljoen singlet</small>
+            </div>
+            <div class="c-card" data-gender="man" role="button" tabindex="0">
+              <canvas id="prev-man" class="prev-cv"></canvas>
+              <strong>Man</strong><small>Indigo singlet</small>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:11px">
+          <span class="lbl">Moeilijkheidsgraad:</span>
+          <div class="c-row3">
+            <div class="c-card sel" data-diff="makkelijk" role="button" tabindex="0"><strong>Makkelijk</strong><small>10 spellen</small></div>
+            <div class="c-card" data-diff="normaal" role="button" tabindex="0"><strong>Normaal</strong><small>20 spellen</small></div>
+            <div class="c-card" data-diff="moeilijk" role="button" tabindex="0"><strong>Moeilijk</strong><small>40 spellen</small></div>
+          </div>
+        </div>
+        <div id="pack-info" style="font-size:12.5px;padding:8px 10px;background:#efe4cc;border:2px solid #1b1a1e;margin-bottom:11px"></div>
+        <button id="btn-start" class="uk-btn uk-btn-p" type="button" style="width:100%;font-size:16px">⛩️ Start de Marathon!</button>
+      </div>
+      <div class="card">
+        <div class="panel-h">
+          <span>2. Klassement &amp; Records</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span id="db-status" style="font-size:11px;font-weight:800;color:var(--indigo)">💾 Lokaal</span>
+            <button id="btn-sync" class="uk-btn uk-btn-sm" type="button" style="min-height:28px;padding:3px 7px" title="Ververs klassement uit Google Drive">🔄</button>
+          </div>
+        </div>
+        <div id="start-tabs" class="lb-tabs">
+          <button class="lb-tab active" data-tab="makkelijk" type="button">Makkelijk (10)</button>
+          <button class="lb-tab" data-tab="normaal" type="button">Normaal (20)</button>
+          <button class="lb-tab" data-tab="moeilijk" type="button">Moeilijk (40)</button>
+        </div>
+        <div id="start-lb" class="lb-wrap"></div>
+        <p style="font-size:12px;color:var(--sumi-s);margin:8px 0 0;line-height:1.4">
+          💡 Elke minigame duurt max. 60s. Hoe sneller je hem haalt, hoe sneller je eindtijd! Mislukt = +15s straftijd. Voorop = zon &amp; kersenbloesem; achterop = stortbui!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACK -->
+  <section id="scr-track" class="screen">
+    <div class="hud">
+      <div class="hud-b"><div class="hud-l">Totale Tijd</div><div id="h-time" class="hud-v">00:00.0</div><div class="hud-s">Sneller = beter</div></div>
+      <div class="hud-b"><div class="hud-l">Voortgang</div><div id="h-stage" class="hud-v">0 / 10</div><div id="h-km" class="hud-s">0.0 / 42.2 km</div></div>
+      <div class="hud-b"><div class="hud-l">Positie</div><div id="h-rank" class="hud-v">1e van 1</div><div id="h-rsub" class="hud-s">Solo-run</div></div>
+      <div class="hud-b"><div class="hud-l">WR Schema</div><div id="h-wr" class="hud-v st-solo">Geen WR</div><div id="h-wrsub" class="hud-s">Eerste poging!</div></div>
+    </div>
+    <div class="prog-bar"><div id="p-fill" class="prog-fill" style="width:0%"></div></div>
+    <div class="track-stage">
+      <canvas id="trackCanvas"></canvas>
+      <div class="track-foot">
+        <div style="flex:1;min-width:200px">
+          <div id="mood-pill" class="mood-pill">☀️ Feestelijk &amp; Stralend</div>
+          <div id="track-msg" style="margin-top:5px;font-size:13.5px;font-weight:700"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-abort" class="uk-btn uk-btn-sm" type="button">Stoppen</button>
+          <button id="btn-next" class="uk-btn uk-btn-p" type="button">Start Etappe 1 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINIGAME -->
+  <section id="scr-mg" class="screen">
+    <div class="mg-shell">
+      <div class="mg-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="mg-num" class="mg-num">1 / 10</span>
+          <h2 id="mg-title" class="mg-title">Minigame</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button id="btn-skip" class="uk-btn uk-btn-sm" type="button">Overslaan (+15s)</button>
+          <div id="mg-timer" class="mg-timer">25.0s</div>
+        </div>
+      </div>
+      <div class="mg-inst">
+        <span id="mg-inst">Voltooi zo snel mogelijk!</span>
+        <span id="mg-vars" class="mg-vars"></span>
+      </div>
+      <div id="mg-arena" class="mg-arena"></div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="scr-fin" class="screen">
+    <div class="track-stage"><canvas id="finCanvas" style="display:block;width:100%;height:170px"></canvas></div>
+    <div class="fin-hero">
+      <div id="fin-diff" class="badge" style="margin-bottom:6px">Makkelijk</div>
+      <h2 id="fin-title" style="margin:2px 0;font-size:23px">🏁 MARATHON VOLTOOID!</h2>
+      <div id="fin-time" class="fin-time">00:00.0</div>
+      <div id="fin-chips" class="chips"></div>
+      <div style="margin:12px auto 0;max-width:400px;display:flex;gap:7px">
+        <input id="fin-name" class="uk-input" type="text" maxlength="22" placeholder="Naam op uitslagen..." />
+        <button id="btn-savename" class="uk-btn uk-btn-i" type="button" style="white-space:nowrap">Opslaan</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="panel-h">
+        <span>Officiële Uitslagenlijst</span>
+        <div style="display:flex;gap:6px">
+          <button id="btn-again" class="uk-btn uk-btn-p uk-btn-sm" type="button">🔄 Opnieuw</button>
+          <button id="btn-menu" class="uk-btn uk-btn-sm" type="button">Menu</button>
+        </div>
+      </div>
+      <div id="fin-lb" class="lb-wrap"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CATALOG MODAL -->
+<div id="cat-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="mg-head">
+      <h3 style="margin:0;font-size:15.5px">📜 Alle <span id="cat-cnt">54</span> Hardloop-Minigames</h3>
+      <button id="btn-cat-close" class="uk-btn uk-btn-sm" type="button">Sluiten ✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 8px;font-size:12.5px">Alle minigames duren max. 60 seconden en bevatten minstens 4 willekeurige variabelen.</p>
+      <div id="cat-grid" class="cat-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Polyfill Canvas roundRect for older iOS WebViews
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      const rad = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 8);
+      const cr = Math.min(rad, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + cr, y);
+      this.arcTo(x + w, y, x + w, y + h, cr);
+      this.arcTo(x + w, y + h, x, y + h, cr);
+      this.arcTo(x, y + h, x, y, cr);
+      this.arcTo(x, y, x + w, y, cr);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // --- Safe Storage (works even if iOS sandbox blocks localStorage) ---
+  const memStore = {};
+  const Store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return memStore[k] || null; } },
+    set(k, v) { memStore[k] = v; try { localStorage.setItem(k, v); } catch (_) {} }
+  };
+
+  // --- Procedural Japanese Pentatonic Audio (iOS safe) ---
+  const SFX = (() => {
+    let ctx = null, muted = false;
+    const notes = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99];
+    function ac() {
+      if (muted) return null;
+      try {
+        if (!ctx) {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return null;
+          ctx = new C();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      } catch (_) { return null; }
+    }
+    function tone(f, d, type = 'triangle', v = 0.13, del = 0) {
+      const c = ac(); if (!c) return;
+      try {
+        const t = c.currentTime + del, o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(v, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (_) {}
+    }
+    return {
+      clack: () => { tone(1160, .05, 'square', .07); tone(1580, .04, 'triangle', .07, .008); },
+      taiko: (p = 110) => {
+        const c = ac(); if (!c) return;
+        try {
+          const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(p * 1.4, t);
+          o.frequency.exponentialRampToValueAtTime(p * 0.6, t + 0.2);
+          g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.25);
+        } catch (_) {}
+      },
+      koto: (i = 0) => tone(notes[((i % notes.length) + notes.length) % notes.length], .24, 'triangle', .13),
+      ok: () => [0, 2, 4, 5].forEach((n, i) => tone(notes[n], .25, 'triangle', .13, i * .07)),
+      fail: () => { tone(210, .2, 'sawtooth', .08); tone(155, .28, 'sawtooth', .08, .14); },
+      fanfare: () => { [2, 3, 4, 5, 6, 7].forEach((n, i) => tone(notes[n], .34, 'triangle', .14, i * .08)); },
+      tick: () => tone(880, .035, 'sine', .05),
+      toggle: () => { muted = !muted; return muted; },
+      isMuted: () => muted
+    };
+  })();
+
+  // --- Ukiyo-e Woodblock Print Art Engine ---
+  const PAL = {
+    washi: '#f4ecda', sumi: '#1b1a1e', indigo: '#1e4266', verm: '#c73c2a',
+    ochre: '#d19632', ochreL: '#ebbf65', pine: '#345e45', sakura: '#e9a3ab',
+    sakuraL: '#f8d9dd', skin: '#f4d3b4', skinS: '#dfba98', road: '#dfd0b3'
+  };
+  const MOODS = [
+    { label: 'Feestelijk & Stralend', wx: 'Zon & kersenbloesem', q: 'Je vliegt over het parcours! Het publiek juicht!' },
+    { label: 'Goed op Koers', wx: 'Helder & lichte bries', q: 'Sterk tempo! Blijf geconcentreerd lopen.' },
+    { label: 'Zwaar Weer', wx: 'Bewolkt & tegenwind', q: 'De wind steekt op — zet nog een tandje bij!' },
+    { label: 'Noodweer!', wx: 'Hiroshige-stortbui & onweer', q: 'Plensbui! Bijt door en vecht je terug in de race!' }
+  ];
+
+  const Art = {
+    cloud(ctx, x, y, w, h, fill) {
+      ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    },
+    fuji(ctx, cx, by, sc, mood) {
+      ctx.save(); const w = 215 * sc, h = 106 * sc;
+      const g = ctx.createLinearGradient(cx, by - h, cx, by);
+      g.addColorStop(0, mood >= 3 ? '#9faab3' : '#f4f6f8');
+      g.addColorStop(0.32, mood >= 3 ? '#3b4a59' : mood === 2 ? '#596d7f' : '#3a688d');
+      g.addColorStop(1, mood >= 3 ? '#222c37' : '#1c3e5e');
+      ctx.fillStyle = g; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - w, by); ctx.quadraticCurveTo(cx - w * .32, by - h * .32, cx - w * .11, by - h);
+      ctx.lineTo(cx + w * .11, by - h); ctx.quadraticCurveTo(cx + w * .32, by - h * .32, cx + w, by);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = mood >= 3 ? '#b8c3cc' : '#f7f3e8';
+      ctx.beginPath();
+      ctx.moveTo(cx - w * .11, by - h); ctx.lineTo(cx + w * .11, by - h);
+      ctx.lineTo(cx + w * .26, by - h * .62); ctx.lineTo(cx + w * .11, by - h * .71);
+      ctx.lineTo(cx, by - h * .57); ctx.lineTo(cx - w * .13, by - h * .70);
+      ctx.lineTo(cx - w * .26, by - h * .63); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    },
+    torii(ctx, x, y, sc = 1, ch = '走') {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+      ctx.fillRect(-32, -74, 9, 74); ctx.strokeRect(-32, -74, 9, 74);
+      ctx.fillRect(23, -74, 9, 74); ctx.strokeRect(23, -74, 9, 74);
+      ctx.fillRect(-42, -58, 84, 8); ctx.strokeRect(-42, -58, 84, 8);
+      ctx.beginPath(); ctx.moveTo(-52, -80); ctx.quadraticCurveTo(0, -70, 52, -80);
+      ctx.lineTo(48, -68); ctx.quadraticCurveTo(0, -62, -48, -68); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PAL.sumi; ctx.fillRect(-10, -69, 20, 14);
+      ctx.fillStyle = PAL.ochreL; ctx.font = 'bold 9px serif'; ctx.textAlign = 'center';
+      ctx.fillText(ch, 0, -59); ctx.restore();
+    },
+    pine(ctx, x, y, sc = 1, mood = 0) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.7;
+      ctx.fillStyle = '#5f4633'; ctx.fillRect(-4, -44, 8, 44); ctx.strokeRect(-4, -44, 8, 44);
+      ctx.fillStyle = mood >= 3 ? '#253d31' : mood === 2 ? '#2e513e' : PAL.pine;
+      [[-13, -40, 17, 8], [14, -46, 17, 8], [0, -57, 20, 10]].forEach(([cx, cy, rx, ry]) => {
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+    },
+    runner(ctx, o) {
+      const { x, y, sc = 1, gender = 'vrouw', phase = 0, mood = 0, ghost = false, col = null, label = '', isWR = false } = o;
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      if (ghost) ctx.globalAlpha = 0.62;
+      const slump = mood === 3 ? 0.16 : mood === 2 ? 0.07 : 0;
+      const bob = Math.abs(Math.sin(phase)) * (mood === 3 ? 2.5 : 5);
+      const leg = Math.sin(phase) * (mood === 3 ? 10 : 16);
+      const arm = -Math.sin(phase) * (mood === 3 ? 7 : 13);
+      ctx.fillStyle = 'rgba(27,26,30,.22)'; ctx.beginPath(); ctx.ellipse(0, 2, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(0, -bob); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // Back leg + shoe
+      ctx.beginPath(); ctx.moveTo(-2, -23); ctx.lineTo(-2 - leg * .7, -10); ctx.lineTo(-5 - leg, -2);
+      ctx.strokeStyle = PAL.skinS; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = ghost ? '#6d7f91' : PAL.verm;
+      ctx.beginPath(); ctx.ellipse(-2 - leg, -1, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.rotate(slump);
+      // Torso
+      ctx.fillStyle = col || (gender === 'man' ? PAL.indigo : PAL.verm);
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-9, -46); ctx.lineTo(10, -46); ctx.lineTo(11, -24); ctx.lineTo(-9, -24); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Bib
+      ctx.fillStyle = PAL.washi; ctx.fillRect(-5, -40, 12, 10); ctx.strokeRect(-5, -40, 12, 10);
+      ctx.fillStyle = PAL.sumi; ctx.font = 'bold 6.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(isWR ? 'WR' : '42K', 1, -33);
+      // Shorts
+      ctx.fillStyle = ghost ? '#4e5d6c' : PAL.sumi; ctx.fillRect(-9, -25, 20, 8); ctx.strokeRect(-9, -25, 20, 8);
+      // Front leg + shoe
+      ctx.beginPath(); ctx.moveTo(3, -21); ctx.lineTo(4 + leg * .7, -10); ctx.lineTo(2 + leg, -2);
+      ctx.strokeStyle = PAL.skin; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = ghost ? '#7c8fa1' : PAL.ochre;
+      ctx.beginPath(); ctx.ellipse(5 + leg, -1, 7.5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Head & hair
+      const hx = 2, hy = -56;
+      ctx.fillStyle = PAL.skin; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PAL.sumi;
+      ctx.beginPath(); ctx.arc(hx - 1, hy - 3, 10.8, Math.PI * .88, Math.PI * 2.06); ctx.fill();
+      if (gender === 'vrouw') {
+        ctx.beginPath(); ctx.moveTo(hx - 9, hy - 5);
+        ctx.quadraticCurveTo(hx - 21, hy - 7 + Math.sin(phase) * 4, hx - 23, hy + 4);
+        ctx.quadraticCurveTo(hx - 14, hy + 4, hx - 8, hy - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx - 10, hy - 6, 2.8, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(hx - 10, hy - 5); ctx.lineTo(hx - 15, hy - 9); ctx.lineTo(hx - 8, hy - 10); ctx.closePath(); ctx.fill();
+      }
+      // Hachimaki headband
+      ctx.fillStyle = isWR ? PAL.ochreL : PAL.washi; ctx.fillRect(hx - 10, hy - 8, 20, 4); ctx.strokeRect(hx - 10, hy - 8, 20, 4);
+      ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx + 5, hy - 6, 1.7, 0, Math.PI * 2); ctx.fill();
+      // Expressive face (0 happy, 1 good, 2 worried, 3 sad/storm)
+      ctx.strokeStyle = PAL.sumi; ctx.fillStyle = PAL.sumi; ctx.lineWidth = 1.5;
+      if (mood === 0) {
+        ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 2.1, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 3.4, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
+        if (!ghost) { ctx.fillStyle = PAL.ochreL; ctx.beginPath(); ctx.arc(hx + 15, hy - 12, 2.8, 0, Math.PI * 2); ctx.fill(); }
+      } else if (mood === 1) {
+        ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 2.6, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+      } else if (mood === 2) {
+        ctx.beginPath(); ctx.moveTo(hx + 2, hy - 4); ctx.lineTo(hx + 8, hy - 2.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 5, hy - .5, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(hx + 2.5, hy + 5); ctx.lineTo(hx + 8, hy + 4.3); ctx.stroke();
+        ctx.fillStyle = '#7fc4e8'; ctx.beginPath(); ctx.arc(hx - 3, hy - 1, 2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(hx + 2, hy - 2.2); ctx.lineTo(hx + 8.5, hy - 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx + 3, hy - .4); ctx.lineTo(hx + 7.5, hy - .4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 5.5, hy + 7.2, 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.fillStyle = '#6db6df'; ctx.beginPath(); ctx.ellipse(hx - 3, hy + 1, 2, 3.2, .2, 0, Math.PI * 2); ctx.fill();
+      }
+      // Front arm
+      ctx.beginPath(); ctx.moveTo(-2, -41); ctx.lineTo(-4 - arm * .75, -30); ctx.lineTo(4 - arm, -26);
+      ctx.strokeStyle = PAL.skin; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+      if (label) {
+        ctx.globalAlpha = ghost ? .88 : 1;
+        ctx.font = 'bold 10px serif';
+        const tw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = isWR ? PAL.verm : ghost ? 'rgba(244,236,218,.92)' : PAL.indigo;
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.2;
+        ctx.fillRect(-tw / 2, -84, tw, 15); ctx.strokeRect(-tw / 2, -84, tw, 15);
+        ctx.fillStyle = isWR || !ghost ? PAL.washi : PAL.sumi;
+        ctx.textAlign = 'center'; ctx.fillText(label, 0, -73);
+      }
+      ctx.restore();
+    },
+    spectator(ctx, x, y, seed, mood, t) {
+      ctx.save(); ctx.translate(x, y);
+      const cols = [PAL.indigo, PAL.verm, PAL.pine, PAL.ochre, '#6b496e'];
+      ctx.fillStyle = cols[seed % cols.length]; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-5, -22); ctx.lineTo(5, -22); ctx.lineTo(7, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PAL.skin; ctx.beginPath(); ctx.arc(0, -28, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (mood >= 3) {
+        ctx.fillStyle = seed % 2 === 0 ? PAL.verm : PAL.indigo;
+        ctx.beginPath(); ctx.moveTo(-15, -32); ctx.quadraticCurveTo(0, -45, 15, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (mood <= 1) {
+        const ch = Math.sin(t * 7 + seed) * 4;
+        ctx.fillStyle = seed % 2 === 0 ? PAL.verm : PAL.ochreL;
+        ctx.beginPath(); ctx.moveTo(5, -20 + ch); ctx.lineTo(14, -29 + ch); ctx.lineTo(15, -18 + ch); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    },
+    scene(canvas, st) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      const W = Math.max(300, Math.floor(r.width || 600));
+      const H = Math.max(150, Math.floor(r.height || 240));
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+      const ctx = canvas.getContext('2d');
+      ctx.save(); ctx.scale(dpr, dpr);
+      const { progress = 0, mood = 0, gender = 'vrouw', name = 'Jij', ghosts = [], t = 0, isStart = false, isFin = false } = st;
+      const hor = H * 0.56;
+      const sky = ctx.createLinearGradient(0, 0, 0, hor);
+      if (mood === 0) { sky.addColorStop(0, '#1e4b75'); sky.addColorStop(.42, '#5f96b8'); sky.addColorStop(.82, '#f5d9a6'); sky.addColorStop(1, PAL.washi); }
+      else if (mood === 1) { sky.addColorStop(0, '#2a5882'); sky.addColorStop(.5, '#7ea8bf'); sky.addColorStop(1, '#efe4cc'); }
+      else if (mood === 2) { sky.addColorStop(0, '#445566'); sky.addColorStop(.55, '#8695a1'); sky.addColorStop(1, '#cfc8b8'); }
+      else { sky.addColorStop(0, '#1c2633'); sky.addColorStop(.5, '#3b4b5c'); sky.addColorStop(1, '#6d7882'); }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hor);
+
+      if (mood === 0) {
+        const sx = W * .78, sy = hor * .4;
+        ctx.save(); ctx.translate(sx, sy);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + t * .08;
+          ctx.fillStyle = 'rgba(235,191,101,.16)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, W * .9, a, a + .14); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      } else if (mood === 1) {
+        ctx.fillStyle = PAL.ochreL; ctx.beginPath(); ctx.arc(W * .8, hor * .36, 17, 0, Math.PI * 2); ctx.fill();
+      } else if (mood === 3 && Math.sin(t * 5.2) > 0.96) {
+        ctx.fillStyle = 'rgba(244,240,224,.36)'; ctx.fillRect(0, 0, W, hor);
+      }
+
+      Art.fuji(ctx, W * .52 - progress * 38, hor + 6, Math.min(1.05, W / 720), mood);
+      ctx.fillStyle = mood >= 3 ? '#2c3d38' : mood === 2 ? '#4d6658' : '#578164';
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(0, hor + 6);
+      for (let x = 0; x <= W + 40; x += 40) ctx.lineTo(x, hor - 5 + Math.sin(x * .013 + progress * 6) * 11);
+      ctx.lineTo(W, hor + 18); ctx.lineTo(0, hor + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      const cCol = mood >= 3 ? '#505e6b' : mood === 2 ? '#b4bcc2' : PAL.washi;
+      const cSh = (t * (mood >= 2 ? 15 : 7)) % (W + 200);
+      Art.cloud(ctx, W - cSh, 16, 130, 18, cCol);
+
+      ctx.fillStyle = mood >= 3 ? '#3b4a3d' : mood === 2 ? '#6e7f5f' : '#89a369';
+      ctx.fillRect(0, hor, W, H - hor);
+      const rTop = hor + 20, rH = H - rTop - 12;
+      ctx.fillStyle = mood >= 3 ? '#8d877a' : mood === 2 ? '#bfb59d' : PAL.road;
+      ctx.fillRect(0, rTop, W, rH);
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, rTop); ctx.lineTo(W, rTop); ctx.moveTo(0, rTop + rH); ctx.lineTo(W, rTop + rH); ctx.stroke();
+
+      const scPx = (progress * 1500 + t * 70) % 70;
+      ctx.strokeStyle = 'rgba(27,26,30,.28)'; ctx.setLineDash([14, 18]);
+      ctx.beginPath(); ctx.moveTo(-scPx, rTop + rH * .5); ctx.lineTo(W, rTop + rH * .5); ctx.stroke(); ctx.setLineDash([]);
+
+      const pOff = (progress * 1200 + t * 42) % 230;
+      for (let i = -1; i < Math.ceil(W / 230) + 2; i++) {
+        const bx = i * 230 - pOff;
+        Art.pine(ctx, bx + 34, rTop - 1, .78, mood);
+        Art.spectator(ctx, bx + 100, rTop + 2, Math.abs(i * 3 + 1), mood, t);
+        Art.spectator(ctx, bx + 126, rTop + 3, Math.abs(i * 3 + 2), mood, t);
+        if (i % 2 === 0) Art.torii(ctx, bx + 180, rTop - 1, .62, '歩');
+      }
+      if (isStart) {
+        const sx = W * .34;
+        ctx.fillStyle = PAL.washi; ctx.fillRect(sx - 5, rTop + 2, 10, rH - 4); ctx.strokeRect(sx - 5, rTop + 2, 10, rH - 4);
+        Art.torii(ctx, sx, rTop + 3, .82, '始');
+      } else if (isFin) {
+        const fx = W * .72; Art.torii(ctx, fx, rTop + 5, .92, '完');
+        ctx.strokeStyle = PAL.verm; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(fx, rTop + 18); ctx.lineTo(fx, rTop + rH - 4); ctx.stroke();
+      }
+
+      const px = isStart ? W * .28 : isFin ? W * .72 : W * .44;
+      const list = [];
+      ghosts.slice(0, 25).forEach((g, idx) => {
+        const delta = (g.progress ?? progress) - progress;
+        const gx = isStart ? px - 16 - (idx % 6) * 16 - Math.floor(idx / 6) * 12 : px + delta * (W * 1.4);
+        if (gx > -35 && gx < W + 35) {
+          list.push({
+            x: gx, y: rTop + 18 + ((idx * 31) % Math.max(20, Math.floor(rH - 26))),
+            sc: .68, gender: g.gender || 'man', phase: t * 9 + idx * 1.5,
+            mood: g.isWR ? 0 : 1, ghost: true, col: g.isWR ? PAL.ochre : idx % 2 === 0 ? '#50728f' : '#965c55',
+            label: g.isWR ? `WR:${g.name}` : idx < 2 ? g.name : '', isWR: !!g.isWR
+          });
+        }
+      });
+      list.push({ x: px, y: rTop + rH * .64, sc: .88, gender, phase: t * (mood === 3 ? 7 : 10.5), mood, ghost: false, label: name || 'Jij' });
+      list.sort((a, b) => a.y - b.y);
+      list.forEach(rObj => Art.runner(ctx, rObj));
+
+      if (mood === 0) {
+        for (let i = 0; i < 18; i++) {
+          const sx = ((i * 89 + t * (30 + (i % 4) * 6)) % (W + 30)) - 15;
+          const sy = ((i * 49 + t * (20 + (i % 3) * 5)) % (H + 20)) - 10;
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 1.8 + i);
+          ctx.fillStyle = i % 2 ? PAL.sakura : PAL.sakuraL;
+          ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      } else if (mood === 2) {
+        ctx.strokeStyle = 'rgba(244,236,218,.48)'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < 9; i++) {
+          const wx = W - (((i * 131 + t * 190) % (W + 140)) - 70), wy = 22 + (i * 25) % (H - 34);
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 42, wy + 4); ctx.stroke();
+        }
+      } else if (mood === 3) {
+        ctx.strokeStyle = 'rgba(27,36,48,.56)'; ctx.lineWidth = 1.3;
+        for (let i = 0; i < 75; i++) {
+          const rx = ((i * 39 - t * 180) % (W + 100) + W + 100) % (W + 100) - 30;
+          const ry = ((i * 53 + t * 430) % (H + 70)) - 35;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 12, ry + 30); ctx.stroke();
+        }
+      }
+
+      // Cartouche km stamp
+      ctx.fillStyle = PAL.washi; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
+      ctx.fillRect(10, 10, 29, 72); ctx.strokeRect(10, 10, 29, 72);
+      ctx.fillStyle = PAL.verm; ctx.fillRect(13, 13, 23, 16);
+      ctx.fillStyle = PAL.washi; ctx.font = 'bold 10px serif'; ctx.textAlign = 'center'; ctx.fillText('走', 24.5, 25);
+      ctx.fillStyle = PAL.sumi; ctx.font = 'bold 10px serif'; ctx.fillText((progress * 42.2).toFixed(1), 24.5, 47);
+      ctx.font = 'bold 9px serif'; ctx.fillText('KM', 24.5, 60);
+      ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(24.5, 72, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    },
+    preview(canvas, gender, phase) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== 64 * dpr) { canvas.width = 64 * dpr; canvas.height = 68 * dpr; }
+      const ctx = canvas.getContext('2d');
+      ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, 64, 68);
+      Art.runner(ctx, { x: 34, y: 63, sc: .82, gender, phase, mood: 0 });
+      ctx.restore();
+    }
+  };
+
+  // --- Shared Minigame Engine & Helpers (iPhone Touch Perfected) ---
+  const COLS = [
+    { id: 'rood', l: 'Rood', hex: '#c73c2a', ink: '#f4ecda' },
+    { id: 'blauw', l: 'Blauw', hex: '#1e4266', ink: '#f4ecda' },
+    { id: 'groen', l: 'Groen', hex: '#345e45', ink: '#f4ecda' },
+    { id: 'goud', l: 'Goudgeel', hex: '#d19632', ink: '#1b1a1e' },
+    { id: 'wit', l: 'Ivoorwit', hex: '#f4ecda', ink: '#1b1a1e' }
+  ];
+
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 1337;
+    return {
+      n() { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
+      int(a, b) { return Math.floor(this.n() * (b - a + 1)) + a; },
+      flt(a, b) { return Number((a + this.n() * (b - a)).toFixed(2)); },
+      pick(arr) { return arr[Math.floor(this.n() * arr.length)]; },
+      shuf(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.n() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    };
+  }
+
+  function mkCv(ar, w = 520, h = 260) {
+    const cv = document.createElement('canvas');
+    cv.className = 'mg-cv';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.maxWidth = w + 'px';
+    cv.style.aspectRatio = w + ' / ' + h;
+    ar.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    function pos(e) {
+      const r = cv.getBoundingClientRect();
+      const pt = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+      return { x: ((pt.clientX - r.left) / r.width) * w, y: ((pt.clientY - r.top) / r.height) * h };
+    }
+    return { cv, ctx, w, h, pos };
+  }
+  function mkSt(ar, txt = '') { const d = document.createElement('div'); d.className = 'mg-stat'; d.textContent = txt; ar.appendChild(d); return d; }
+  function paper(ctx, w, h, bg = '#f8f2e3') { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+  function loop(ctrl, fn) {
+    let id = 0, last = performance.now(), on = true;
+    function f(now) { if (!on || ctrl.ended) return; const dt = Math.min(.05, (now - last) / 1000); last = now; fn(dt, now / 1000); if (on && !ctrl.ended) id = requestAnimationFrame(f); }
+    id = requestAnimationFrame(f);
+    ctrl.onClean(() => { on = false; cancelAnimationFrame(id); });
+  }
+  function bindTouch(el, type, fn) {
+    el.addEventListener(type, fn, { passive: false });
+  }
+  function bindWinUp(ctrl, fn) {
+    window.addEventListener('pointerup', fn); window.addEventListener('touchend', fn);
+    ctrl.onClean(() => { window.removeEventListener('pointerup', fn); window.removeEventListener('touchend', fn); });
+  }
+
+  // --- ALL 54 PARAMETRIC RUNNING MINIGAMES (each <= 60s, >= 4 random variables!) ---
+  const GAMES = [];
+  const reg = (g) => GAMES.push(g);
+
+  // 1. Strik je veters
+  reg({
+    id: 'strik_veters', title: 'Strik je veters', cat: 'Uitrusting', tl: 25,
+    vars: r => ({ pairs: r.int(4, 6), col: r.pick(COLS.slice(0, 4)), pat: r.pick(['kruislings', 'ladder', 'zigzag']), start: r.pick(['links', 'rechts']) }),
+    inst: v => `Tik de ${v.pairs * 2} vetergaatjes in volgorde aan (${v.col.l.toLowerCase()}, ${v.pat}) en strik daarna de knoop!`,
+    sum: v => `${v.pairs} paar • ${v.col.l} • ${v.pat} • start ${v.start}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 270);
+      const st = mkSt(ar, 'Tik op gaatje nr. 1!');
+      const eyes = [], ord = [], s0 = v.start === 'links' ? 0 : 1;
+      for (let i = 0; i < v.pairs; i++) {
+        const y = 52 + (i / (v.pairs - 1)) * (h - 104);
+        eyes.push({ x: w * .36, y }, { x: w * .64, y });
+        if (v.pat === 'kruislings') { const a = i % 2 ? 1 - s0 : s0; ord.push(i * 2 + a, i * 2 + (1 - a)); }
+        else if (v.pat === 'ladder') ord.push(i * 2 + s0, i * 2 + (1 - s0));
+        else { const rv = v.pairs - 1 - i, a = i % 2 ? 1 - s0 : s0; ord.push(rv * 2 + a, rv * 2 + (1 - a)); }
+      }
+      let idx = 0, ready = false;
+      const bow = document.createElement('button');
+      bow.className = 'uk-btn uk-btn-p'; bow.textContent = '🎀 Strik dubbele knoop!'; bow.style.display = 'none';
+      bow.onclick = () => { if (ready) ctrl.win('Veters muurvast!'); };
+      ar.appendChild(bow);
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ready || ctrl.ended) return;
+        const p = pos(e), tg = eyes[ord[idx]];
+        if (Math.hypot(p.x - tg.x, p.y - tg.y) <= 34) {
+          SFX.koto(idx++);
+          if (idx >= ord.length) { ready = true; bow.style.display = 'inline-flex'; st.textContent = 'Klaar met rijgen! Tik nu op Strik!'; }
+          else st.textContent = `Goed! Nog ${ord.length - idx} gaatjes...`;
+        } else { SFX.clack(); st.textContent = `Tik op gaatje nr. ${idx + 1}!`; }
+      });
+      loop(ctrl, (_, t) => {
+        paper(ctx, w, h);
+        ctx.fillStyle = '#e4d4b7'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(w * .23, 18, w * .54, h - 34, 48); ctx.fill(); ctx.stroke();
+        if (idx > 1) {
+          ctx.strokeStyle = v.col.hex; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let k = 0; k < idx; k++) { const p = eyes[ord[k]]; k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+          ctx.stroke();
+        }
+        eyes.forEach((p, ei) => {
+          const op = ord.indexOf(ei), done = op < idx, nxt = op === idx;
+          ctx.fillStyle = done ? v.col.hex : nxt ? PAL.ochre : PAL.washi;
+          ctx.strokeStyle = PAL.sumi; ctx.lineWidth = nxt ? 3 : 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, nxt ? 15 + Math.sin(t * 9) * 2.5 : 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = done ? v.col.ink : PAL.sumi; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(op + 1, p.x, p.y);
+        });
+      });
+    }
+  });
+
+  // 2. Kies de juiste bidon
+  reg({
+    id: 'kies_bidon', title: 'Kies de juiste bidon', cat: 'Verzorging', tl: 26,
+    vars: r => ({ col: r.pick(COLS), shp: r.pick(['sportfles', 'beker', 'veldfles']), spd: r.int(110, 185), need: r.int(2, 4) }),
+    inst: v => `Tik ${v.need}x op de ${v.col.l.toLowerCase()} ${v.shp} op de voorbijschuivende dranktafel!`,
+    sum: v => `${v.col.l} ${v.shp} • ${v.need}x • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 520, 255);
+      const st = mkSt(ar, `Gepakt: 0 / ${v.need}`);
+      const shps = ['sportfles', 'beker', 'veldfles'], items = [];
+      let got = 0, bad = 0, spT = 0, cnt = 0;
+      const spawn = force => {
+        const isT = force || Math.random() < .38;
+        let col = isT ? v.col : COLS[Math.floor(Math.random() * COLS.length)];
+        let shp = isT ? v.shp : shps[Math.floor(Math.random() * 3)];
+        if (!isT && col.id === v.col.id && shp === v.shp) col = COLS.find(c => c.id !== v.col.id);
+        items.push({ x: w + 40, y: 128 + (Math.random() - .5) * 32, col, shp, isT: col.id === v.col.id && shp === v.shp, hit: false });
+      };
+      for (let i = 0; i < 4; i++) { spawn(i === 2); items[i].x = 110 + i * 128; }
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (!it.hit && Math.hypot(p.x - it.x, p.y - it.y) < 44) {
+            it.hit = true;
+            if (it.isT) { got++; SFX.koto(got + 2); st.textContent = `Raak! ${got} / ${v.need}`; if (got >= v.need) ctrl.win('Perfect gehydrateerd!'); }
+            else { bad++; SFX.fail(); st.textContent = `Verkeerde drank (${bad}/3 fout)!`; if (bad >= 3) ctrl.fail('Te vaak misgegrepen!'); }
+            break;
+          }
+        }
+      });
+      loop(ctrl, dt => {
+        spT += dt; if (spT > 110 / v.spd) { spT = 0; spawn(++cnt % 3 === 0); }
+        paper(ctx, w, h);
+        ctx.fillStyle = '#c8a879'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.fillRect(0, 152, w, 65); ctx.strokeRect(-2, 152, w + 4, 65);
+        ctx.fillStyle = PAL.indigo; ctx.fillRect(10, 10, w - 20, 32);
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center';
+        ctx.fillText(`PAK: ${v.col.l.toUpperCase()} ${v.shp.toUpperCase()} (${got}/${v.need})`, w / 2, 31);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i]; it.x -= v.spd * dt;
+          if (!it.hit) {
+            ctx.save(); ctx.translate(it.x, it.y); ctx.fillStyle = it.col.hex; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4;
+            if (it.shp === 'sportfles') { ctx.beginPath(); ctx.roundRect(-18, -28, 36, 54, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = PAL.sumi; ctx.fillRect(-9, -36, 18, 9); }
+            else if (it.shp === 'beker') { ctx.beginPath(); ctx.moveTo(-20, -24); ctx.lineTo(20, -24); ctx.lineTo(14, 26); ctx.lineTo(-14, 26); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+            else { ctx.beginPath(); ctx.arc(0, 2, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = PAL.ochre; ctx.fillRect(-7, -28, 14, 9); ctx.strokeRect(-7, -28, 14, 9); }
+            ctx.fillStyle = it.col.ink; ctx.font = 'bold 10px serif'; ctx.textAlign = 'center'; ctx.fillText(it.shp.slice(0, 5), 0, 6);
+            ctx.restore();
+          }
+          if (it.x < -50) items.splice(i, 1);
+        }
+      });
+    }
+  });
+
+  // 3. Maak een gelletje open
+  reg({
+    id: 'gelletje_open', title: 'Maak een gelletje open', cat: 'Voeding', tl: 24,
+    vars: r => ({ flv: r.pick([{ n: 'Yuzu', c: '#e2b13c' }, { n: 'Matcha', c: '#4c8055' }, { n: 'Sakura', c: '#d45a6a' }, { n: 'Cola', c: '#5c3b2e' }]), dir: r.pick(['links→rechts', 'rechts→links']), taps: r.int(7, 12), ty: r.int(72, 96) }),
+    inst: v => `Veeg over de stippellijn (${v.dir}) om het ${v.flv.n}-gelletje te openen, en tik daarna ${v.taps}x om leeg te knijpen!`,
+    sum: v => `${v.flv.n} • ${v.dir} • ${v.taps}x knijpen`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 480, 265);
+      const st = mkSt(ar, `Stap 1: Veeg over de lijn (${v.dir})!`);
+      let torn = false, drag = false, tp = 0, sq = 0;
+      const sx = v.dir === 'links→rechts' ? 155 : 325, ex = v.dir === 'links→rechts' ? 325 : 155;
+      const upd = p => {
+        if (!drag || torn) return;
+        if (Math.abs(p.y - v.ty) < 52) {
+          tp = Math.max(tp, Math.min(1, (p.x - sx) / (ex - sx)));
+          if (tp >= .88) { torn = true; SFX.clack(); st.textContent = `Open! Tik nu ${v.taps}x op het zakje!`; }
+        }
+      };
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e);
+        if (!torn) { if (Math.hypot(p.x - sx, p.y - v.ty) < 62) { drag = true; upd(p); } }
+        else if (p.x > 140 && p.x < 340 && p.y > v.ty - 10) {
+          sq++; SFX.koto(sq); st.textContent = `Knijpen: ${sq} / ${v.taps}`;
+          if (sq >= v.taps) ctrl.win('Energie-boost binnen!');
+        }
+      });
+      bindTouch(cv, 'pointermove', e => { if (drag) { e.preventDefault(); upd(pos(e)); } });
+      bindWinUp(ctrl, () => { drag = false; });
+      loop(ctrl, (_, t) => {
+        paper(ctx, w, h);
+        ctx.fillStyle = v.flv.c; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(165, v.ty, 150, 155, 14); ctx.fill(); ctx.stroke();
+        const eh = (sq / v.taps) * 145;
+        ctx.fillStyle = 'rgba(244,236,218,.75)'; ctx.fillRect(168, v.ty + 152 - eh, 144, eh);
+        ctx.fillStyle = PAL.washi; ctx.fillRect(184, v.ty + 44, 112, 44); ctx.strokeRect(184, v.ty + 44, 112, 44);
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center';
+        ctx.fillText('ENERGIE GEL', 240, v.ty + 63); ctx.fillText(v.flv.n, 240, v.ty + 80);
+        ctx.save(); if (torn) ctx.translate(v.dir === 'links→rechts' ? 45 : -45, -26);
+        ctx.fillStyle = v.flv.c; ctx.beginPath(); ctx.roundRect(175, v.ty - 36, 130, 36, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+        if (!torn) {
+          ctx.strokeStyle = PAL.verm; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(sx, v.ty); ctx.lineTo(ex, v.ty); ctx.stroke(); ctx.setLineDash([]);
+          const cx = sx + (ex - sx) * tp;
+          ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(cx, v.ty, 15 + Math.sin(t * 8) * 2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = PAL.washi; ctx.font = 'bold 16px sans-serif'; ctx.fillText(v.dir === 'links→rechts' ? '→' : '←', cx, v.ty + 5);
+        }
+      });
+    }
+  });
+
+  // 4. Schil een banaan
+  reg({
+    id: 'schil_banaan', title: 'Schil een banaan', cat: 'Voeding', tl: 24,
+    vars: r => {
+      const cnt = r.int(3, 5);
+      return { cnt, ripe: r.pick([{ l: 'Lichtgroen', c: '#b8c44d' }, { l: 'Zonnig geel', c: '#e8c43c' }, { l: 'Rijp', c: '#d9ad30' }]), ord: r.shuf(Array.from({ length: cnt }, (_, i) => i)), ang: r.int(-12, 12) };
+    },
+    inst: v => `Veeg de ${v.cnt} bananenschillen één voor één naar beneden (volg de rode pijl ↓)!`,
+    sum: v => `${v.cnt} schillen • ${v.ripe.l} • hoek ${v.ang}°`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 480, 265);
+      const st = mkSt(ar, 'Veeg schil 1 naar beneden!');
+      const peeled = new Array(v.cnt).fill(0);
+      let step = 0, drag = false, sy = 0;
+      const sx = i => w / 2 - 58 + (i / (v.cnt - 1)) * 116;
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e), ci = v.ord[step];
+        if (Math.abs(p.x - sx(ci)) < 48 && p.y > 25 && p.y < 185) { drag = true; sy = p.y; }
+      });
+      bindTouch(cv, 'pointermove', e => {
+        if (!drag || ctrl.ended) return; e.preventDefault();
+        const p = pos(e), ci = v.ord[step];
+        peeled[ci] = Math.max(peeled[ci], Math.max(0, Math.min(1, (p.y - sy) / 90)));
+        if (peeled[ci] >= .9) {
+          drag = false; SFX.koto(++step);
+          if (step >= v.cnt) ctrl.win('Banaan geschild!');
+          else st.textContent = `Veeg nu schil ${step + 1} van ${v.cnt} omlaag!`;
+        }
+      });
+      bindWinUp(ctrl, () => { drag = false; });
+      loop(ctrl, (_, t) => {
+        paper(ctx, w, h);
+        ctx.save(); ctx.translate(w / 2, h / 2 + 8); ctx.rotate(v.ang * Math.PI / 180); ctx.translate(-w / 2, -(h / 2 + 8));
+        ctx.fillStyle = '#fbf3cf'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(w / 2 - 40, 52, 80, 175, 36); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < v.cnt; i++) {
+          const x = sx(i), p = peeled[i], cur = v.ord[step] === i;
+          ctx.fillStyle = v.ripe.c; ctx.strokeStyle = cur ? PAL.verm : PAL.sumi; ctx.lineWidth = cur ? 3 : 2;
+          if (p < .9) {
+            const ty = 50 + p * 110;
+            ctx.beginPath(); ctx.roundRect(x - 18, ty, 36, 172 - p * 80, 10); ctx.fill(); ctx.stroke();
+            if (cur) { ctx.fillStyle = PAL.verm; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↓', x, ty + 30 + Math.sin(t * 8) * 4); }
+          } else {
+            const d = i < v.cnt / 2 ? -1 : 1;
+            ctx.beginPath(); ctx.ellipse(x + d * 24, 208, 22, 11, d * .4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+    }
+  });
+
+  // 5. High five publiek
+  reg({
+    id: 'high_five', title: 'High five het publiek', cat: 'Publiek', tl: 24,
+    vars: r => ({ goal: r.int(7, 11), dwell: r.flt(1.0, 1.55), dec: r.flt(.18, .32), rail: r.pick(['onder', 'boven', 'beide']) }),
+    inst: v => `Tik op ${v.goal} uitgestoken handen ✋ voor een high-five! Vermijd camera's 📷.`,
+    sum: v => `Doel ${v.goal} • tijd ${v.dwell}s • rand ${v.rail}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 520, 260);
+      const st = mkSt(ar, `High-fives: 0 / ${v.goal}`);
+      const pops = []; let hits = 0, spT = 0;
+      const spawn = () => {
+        let s = v.rail === 'beide' ? (Math.random() < .5 ? 'boven' : 'onder') : v.rail;
+        pops.push({ x: 58 + Math.random() * (w - 116), y: s === 'boven' ? 68 : h - 68, dec: Math.random() < v.dec, life: v.dwell });
+      };
+      spawn();
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e);
+        for (let i = pops.length - 1; i >= 0; i--) {
+          if (Math.hypot(p.x - pops[i].x, p.y - pops[i].y) < 42) {
+            const it = pops.splice(i, 1)[0];
+            if (it.dec) { SFX.fail(); hits = Math.max(0, hits - 1); st.textContent = `Oeps, camera! (${hits}/${v.goal})`; }
+            else { hits++; SFX.taiko(145 + hits * 10); st.textContent = `KLAP! ${hits} / ${v.goal}`; if (hits >= v.goal) ctrl.win('Publiek gaat uit zijn dak!'); }
+            break;
+          }
+        }
+      });
+      loop(ctrl, dt => {
+        spT += dt; if (spT > .52) { spT = 0; if (pops.length < 4) spawn(); }
+        paper(ctx, w, h, '#efe5ce');
+        ctx.fillStyle = '#8b6343'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        if (v.rail !== 'onder') { ctx.fillRect(0, 10, w, 22); ctx.strokeRect(-2, 10, w + 4, 22); }
+        if (v.rail !== 'boven') { ctx.fillRect(0, h - 32, w, 22); ctx.strokeRect(-2, h - 32, w + 4, 22); }
+        for (let i = pops.length - 1; i >= 0; i--) {
+          const p = pops[i]; p.life -= dt; if (p.life <= 0) { pops.splice(i, 1); continue; }
+          ctx.fillStyle = p.dec ? '#c9b8a3' : '#f4d3b4'; ctx.strokeStyle = p.dec ? PAL.verm : PAL.sumi; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 31, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p.dec ? '📷' : '✋', p.x, p.y + 1);
+        }
+      });
+    }
+  });
+
+  // 6. Ontwijk andere hardlopers
+  reg({
+    id: 'ontwijk_lopers', title: 'Ontwijk andere hardlopers', cat: 'Behendigheid', tl: 26,
+    vars: r => ({ lanes: r.int(3, 5), spd: r.int(145, 215), rate: r.flt(.65, .95), goal: r.int(100, 155) }),
+    inst: v => `Tik links/rechts op een baan om langzamere lopers te ontwijken over ${v.goal}m!`,
+    sum: v => `${v.lanes} banen • ${v.goal}m • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 270);
+      const st = mkSt(ar, `Afstand: 0 / ${v.goal}m`);
+      let lane = Math.floor(v.lanes / 2), dist = 0, spT = 0, bumps = 0;
+      const obs = [], lw = w / v.lanes;
+      bindTouch(cv, 'pointerdown', e => { e.preventDefault(); lane = Math.max(0, Math.min(v.lanes - 1, Math.floor(pos(e).x / lw))); SFX.clack(); });
+      const onK = e => { if (e.key === 'ArrowLeft') lane = Math.max(0, lane - 1); if (e.key === 'ArrowRight') lane = Math.min(v.lanes - 1, lane + 1); };
+      window.addEventListener('keydown', onK); ctrl.onClean(() => window.removeEventListener('keydown', onK));
+      loop(ctrl, dt => {
+        dist += (v.spd * dt) / 11; spT += dt;
+        if (spT >= v.rate) { spT = 0; obs.push({ lane: Math.floor(Math.random() * v.lanes), y: -25, c: COLS[Math.floor(Math.random() * 4)].hex }); }
+        paper(ctx, w, h, '#e2d4b7');
+        for (let i = 1; i < v.lanes; i++) { ctx.strokeStyle = 'rgba(27,26,30,.28)'; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, h); ctx.stroke(); }
+        ctx.setLineDash([]);
+        for (let i = obs.length - 1; i >= 0; i--) {
+          const o = obs[i]; o.y += v.spd * dt; const ox = o.lane * lw + lw / 2;
+          ctx.fillStyle = o.c; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(ox, o.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (o.lane === lane && Math.abs(o.y - (h - 44)) < 28) {
+            bumps++; SFX.fail(); obs.splice(i, 1);
+            if (bumps >= 2) ctrl.fail('Te vaak gebotst!');
+          } else if (o.y > h + 30) obs.splice(i, 1);
+        }
+        const px = lane * lw + lw / 2;
+        ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(px, h - 44, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 12px serif'; ctx.textAlign = 'center'; ctx.fillText('JIJ', px, h - 40);
+        if (!ctrl.ended) { st.textContent = `${Math.min(v.goal, Math.floor(dist))}/${v.goal}m • Botsingen: ${bumps}/2`; if (dist >= v.goal) ctrl.win('Soepele inhaalactie!'); }
+      });
+    }
+  });
+
+  // 7. Lach voor de actiefoto
+  reg({
+    id: 'actie_foto', title: 'Lach voor de actiefoto', cat: 'Timing', tl: 24,
+    vars: r => ({ need: r.int(2, 3), spd: r.flt(1.6, 2.5), zw: r.int(68, 98), pose: r.pick(['Grote Lach!', 'V-Teken!', 'Duim Omhoog!', 'Juichen!']) }),
+    inst: v => `Tik "📸 LACH!" precies als je loper in het gouden fotokader staat (${v.need}x — ${v.pose})!`,
+    sum: v => `${v.need} foto's • ${v.pose} • kader ${v.zw}px`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 500, 215);
+      const st = mkSt(ar, `Foto's: 0 / ${v.need}`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = `📸 LACH! (${v.pose})`; ar.appendChild(btn);
+      let got = 0, fl = 0, acc = 0, rx = 80;
+      const snap = () => {
+        if (ctrl.ended) return; fl = .85;
+        if (Math.abs(rx - w / 2) <= v.zw / 2) { got++; SFX.koto(got + 3); st.textContent = `SCHERP! ${got} / ${v.need}`; if (got >= v.need) ctrl.win('Topfoto!'); }
+        else { SFX.fail(); st.textContent = 'Bewogen! Wacht tot de loper in het kader is!'; }
+      };
+      btn.onclick = snap;
+      loop(ctrl, dt => {
+        acc += dt * v.spd; rx = w / 2 + Math.sin(acc) * (w * .38); fl = Math.max(0, fl - dt * 2.6);
+        paper(ctx, w, h, '#f2e8d2');
+        ctx.fillStyle = 'rgba(209,150,50,.22)'; ctx.fillRect(w / 2 - v.zw / 2, 20, v.zw, h - 40);
+        ctx.strokeStyle = PAL.verm; ctx.lineWidth = 3; ctx.strokeRect(w / 2 - v.zw / 2, 20, v.zw, h - 40);
+        Art.runner(ctx, { x: rx, y: h - 36, sc: 1, gender: ctrl.gender, phase: acc * 6, mood: 0 });
+        if (fl > 0) { ctx.fillStyle = `rgba(255,252,240,${fl})`; ctx.fillRect(0, 0, w, h); }
+      });
+    }
+  });
+
+  // 8. Rek je spieren
+  reg({
+    id: 'rek_spieren', title: 'Rek je spieren', cat: 'Lichaam', tl: 25,
+    vars: r => ({ mus: r.pick(['Kuitspier', 'Hamstring', 'Quadriceps', 'Heupbuiger']), zw: r.int(88, 125), dr: r.int(80, 135), hold: r.flt(3.2, 4.6) }),
+    inst: v => `Houd de knop ingedrukt om de naald ${v.hold}s in het groene rek-vak te houden (${v.mus})!`,
+    sum: v => `${v.mus} • ${v.hold}s • vak ${v.zw}px`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 500, 195);
+      const st = mkSt(ar, `Rekken: 0.0 / ${v.hold}s`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-g'; btn.textContent = '🤸 Houd ingedrukt om te rekken'; ar.appendChild(btn);
+      let press = false, nd = 120, held = 0;
+      bindTouch(btn, 'pointerdown', e => { e.preventDefault(); press = true; });
+      bindWinUp(ctrl, () => { press = false; });
+      loop(ctrl, (dt, t) => {
+        const zx = w / 2 + Math.sin(t * 1.1) * 88;
+        nd = Math.max(30, Math.min(w - 30, nd + (press ? v.dr * 1.35 : -v.dr) * dt));
+        const ok = Math.abs(nd - zx) <= v.zw / 2; if (ok) held += dt;
+        paper(ctx, w, h);
+        ctx.fillStyle = '#ddd0b4'; ctx.fillRect(24, 68, w - 48, 46);
+        ctx.fillStyle = ok ? '#568567' : 'rgba(52,94,69,.55)'; ctx.fillRect(zx - v.zw / 2, 68, v.zw, 46);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5; ctx.strokeRect(24, 68, w - 48, 46);
+        ctx.fillStyle = PAL.verm; ctx.fillRect(nd - 6, 56, 12, 70); ctx.strokeRect(nd - 6, 56, 12, 70);
+        ctx.fillStyle = PAL.indigo; ctx.fillRect(24, 144, (w - 48) * Math.min(1, held / v.hold), 20); ctx.strokeRect(24, 144, w - 48, 20);
+        st.textContent = `${v.mus}: ${held.toFixed(1)} / ${v.hold}s`;
+        if (held >= v.hold) ctrl.win(`${v.mus} soepel gerekt!`);
+      });
+    }
+  });
+
+  // 9. Snel naar de WC!
+  reg({
+    id: 'wc_zoeken', title: 'Snel naar de WC!', cat: 'Onderweg', tl: 22,
+    vars: r => { const n = r.int(6, 9); return { n, free: r.int(0, n - 1), dir: r.pick(['rechts', 'links']), col: r.pick([PAL.indigo, PAL.pine, '#5a6a7a']) }; },
+    inst: v => `Vind het VRIJE groene toilet uit ${v.n} hokjes en schuif het slot naar ${v.dir}!`,
+    sum: v => `${v.n} hokjes • slot ${v.dir} • vrij #${v.free + 1}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, 'Tik op het VRIJE toilet!');
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(3,1fr)'; ar.appendChild(g);
+      const dec = ['BEZET', 'RIJ (4)', 'STUK', 'SCHOONMAAK'];
+      let found = false;
+      for (let i = 0; i < v.n; i++) {
+        const ok = i === v.free, b = document.createElement('button');
+        b.className = 'mg-tile'; b.style.borderTop = `7px solid ${v.col}`;
+        b.innerHTML = `<span style="font-size:20px">${ok ? '🟢' : '🔴'}</span><span>#${i + 1}</span><small>${ok ? 'VRIJ' : dec[i % 4]}</small>`;
+        b.onclick = () => {
+          if (found || ctrl.ended) return;
+          if (!ok) { SFX.fail(); b.classList.add('bad'); st.textContent = 'Bezet! Zoek groen VRIJ!'; }
+          else {
+            found = true; SFX.koto(4); g.style.display = 'none';
+            st.textContent = `Sleep de schuif helemaal naar ${v.dir.toUpperCase()}!`;
+            const sl = document.createElement('input'); sl.type = 'range'; sl.min = 0; sl.max = 100;
+            sl.value = v.dir === 'rechts' ? 0 : 100; sl.style.cssText = 'width:100%;max-width:340px;height:40px;accent-color:#c73c2a';
+            sl.oninput = () => { const x = +sl.value; if ((v.dir === 'rechts' && x >= 94) || (v.dir === 'links' && x <= 6)) ctrl.win('Opgelucht doorlopen!'); };
+            ar.appendChild(sl);
+          }
+        };
+        g.appendChild(b);
+      }
+    }
+  });
+
+  // 10. Steentje in de schoen
+  reg({
+    id: 'steentje_schoen', title: 'Steentje in de schoen', cat: 'Uitrusting', tl: 24,
+    vars: r => ({ cnt: r.int(2, 4), side: r.pick(['linker', 'rechter']), need: r.int(10, 16), col: r.pick(COLS.slice(0, 4)) }),
+    inst: v => `Tik afwisselend LINKS en RECHTS om alle ${v.cnt} steentjes uit je ${v.side}schoen te schudden!`,
+    sum: v => `${v.cnt} steentjes • ${v.side}schoen • ${v.need}x`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 195);
+      const st = mkSt(ar, `Steentjes eruit: 0 / ${v.cnt}`);
+      const row = document.createElement('div'); row.className = 'c-row2'; row.style.width = '100%'; row.style.maxWidth = '420px';
+      const bL = document.createElement('button'); bL.className = 'uk-btn uk-btn-i'; bL.textContent = '← Schud Links';
+      const bR = document.createElement('button'); bR.className = 'uk-btn uk-btn-p'; bR.textContent = 'Schud Rechts →';
+      row.append(bL, bR); ar.appendChild(row);
+      let last = '', sh = 0, tilt = 0, out = 0;
+      const pebs = Array.from({ length: v.cnt }, (_, i) => ({ x: w / 2 - 18 + i * 14, y: 88, out: false, vy: 0 }));
+      const doSh = d => {
+        if (ctrl.ended) return;
+        if (d === last) { st.textContent = 'Wissel links en rechts af!'; return; }
+        last = d; sh++; tilt = d === 'L' ? -.35 : .35; SFX.clack();
+        const should = Math.floor((sh / v.need) * v.cnt);
+        while (out < should && out < v.cnt) { pebs[out].out = true; pebs[out].vy = 40; out++; SFX.koto(out + 2); }
+        st.textContent = `Steentjes eruit: ${out} / ${v.cnt}`;
+        if (out >= v.cnt) ctrl.win('Geen steentjes meer!');
+      };
+      bL.onclick = () => doSh('L'); bR.onclick = () => doSh('R');
+      loop(ctrl, dt => {
+        tilt *= Math.pow(.05, dt); paper(ctx, w, h);
+        ctx.save(); ctx.translate(w / 2, 88); ctx.rotate(tilt + Math.PI);
+        ctx.fillStyle = v.col.hex; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-78, -32, 156, 56, 20); ctx.fill(); ctx.stroke(); ctx.restore();
+        pebs.forEach(p => {
+          if (p.out) { p.vy += 360 * dt; p.y += p.vy * dt; }
+          ctx.fillStyle = '#5f5b56'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x + tilt * 35, Math.min(h - 14, p.y), 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+      });
+    }
+  });
+
+  // 11. Zwaai naar vrienden
+  reg({
+    id: 'zwaai_vrienden', title: 'Zwaai naar vrienden', cat: 'Publiek', tl: 28,
+    vars: r => ({ cnt: r.int(2, 4), hat: r.pick(['Strohoed', 'Pet', 'Hoofdband']), col: r.pick(COLS.slice(0, 4)), crowd: r.int(12, 16) }),
+    inst: v => `Zoek je ${v.cnt} vrienden met ${v.hat} + ${v.col.l} shirt en tik ze aan om te zwaaien!`,
+    sum: v => `${v.cnt} vrienden • ${v.hat} • ${v.col.l} • ${v.crowd} man`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Gevonden: 0 / ${v.cnt}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(4,1fr)'; ar.appendChild(g);
+      const hats = ['Strohoed', 'Pet', 'Hoofdband'], em = { Strohoed: '👒', Pet: '🧢', Hoofdband: '🎀' }, ppl = [];
+      for (let i = 0; i < v.crowd; i++) {
+        const fr = i < v.cnt;
+        let h = fr ? v.hat : hats[Math.floor(Math.random() * 3)];
+        let c = fr ? v.col : COLS[Math.floor(Math.random() * 4)];
+        if (!fr && h === v.hat && c.id === v.col.id) c = COLS.find(x => x.id !== v.col.id);
+        ppl.push({ fr, h, c, ok: false });
+      }
+      ppl.sort(() => Math.random() - .5);
+      let got = 0;
+      ppl.forEach(p => {
+        const b = document.createElement('button'); b.className = 'mg-tile'; b.style.padding = '6px 3px';
+        b.innerHTML = `<span style="font-size:19px">${em[p.h]}</span><span style="width:26px;height:12px;background:${p.c.hex};border:1.5px solid #1b1a1e"></span><small style="font-size:10px">${p.h}</small>`;
+        b.onclick = () => {
+          if (p.ok || ctrl.ended) return;
+          if (p.fr) { p.ok = true; b.classList.add('good'); got++; SFX.koto(got + 2); st.textContent = `Gezwaaid: ${got}/${v.cnt}`; if (got >= v.cnt) ctrl.win('Vrienden juichen terug!'); }
+          else { b.classList.add('bad'); SFX.fail(); st.textContent = `Onbekende! Zoek ${v.hat} + ${v.col.l}!`; }
+        };
+        g.appendChild(b);
+      });
+    }
+  });
+
+  // 12. Ontwijk waterplassen + 38. Spring over obstakels (shared jump runner engine)
+  function regJumpGame(cfg) {
+    reg({
+      id: cfg.id, title: cfg.title, cat: 'Parcours', tl: 26,
+      vars: r => ({ cnt: r.int(5, 7), spd: r.int(205, 275), sc: r.flt(.85, 1.2), kind: r.pick(cfg.kinds) }),
+      inst: v => `Tik ergens op het beeld (of Spatie) om over alle ${v.cnt} ${v.kind} te springen!`,
+      sum: v => `${v.cnt}x ${v.kind} • tempo ${v.spd} • schaal ${v.sc}x`,
+      mount(ar, v, ctrl) {
+        const { cv, ctx, w, h } = mkCv(ar, 520, 235);
+        const st = mkSt(ar, `Gehaalde ${v.kind}: 0 / ${v.cnt} (Tik om te springen!)`);
+        const gY = h - 42; let py = gY, vy = 0, ok = 0, bad = 0, nx = w + 75;
+        const obs = Array.from({ length: v.cnt }, () => { const o = { x: nx, sz: (cfg.puddle ? 52 : 28) * v.sc, p: false, h: false }; nx += 205 + Math.random() * 95; return o; });
+        const jump = e => { if (e && e.preventDefault) e.preventDefault(); if (py >= gY - 2 && !ctrl.ended) { vy = -445; SFX.koto(5); } };
+        bindTouch(cv, 'pointerdown', jump);
+        const onK = e => { if (e.code === 'Space') jump(e); };
+        window.addEventListener('keydown', onK); ctrl.onClean(() => window.removeEventListener('keydown', onK));
+        loop(ctrl, (dt, t) => {
+          vy += 1050 * dt; py = Math.min(gY, py + vy * dt); if (py >= gY) vy = 0;
+          paper(ctx, w, h, cfg.puddle ? '#e7dfd0' : '#f4ecda');
+          ctx.fillStyle = '#cfc2a6'; ctx.fillRect(0, gY, w, h - gY);
+          ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+          const rx = 96;
+          obs.forEach(o => {
+            o.x -= v.spd * dt;
+            if (cfg.puddle) {
+              ctx.fillStyle = '#2e6796'; ctx.beginPath(); ctx.ellipse(o.x, gY + 6, o.sz / 2, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              if (!o.h && Math.abs(o.x - rx) < o.sz / 2 - 4 && py > gY - 12) { o.h = true; bad++; SFX.fail(); if (bad >= 2) ctrl.fail('Schoenen doorweekt!'); }
+            } else {
+              ctx.fillStyle = '#756658'; ctx.fillRect(o.x - 14, gY - o.sz, 28, o.sz); ctx.strokeRect(o.x - 14, gY - o.sz, 28, o.sz);
+              if (!o.h && Math.abs(o.x - rx) < 19 && py > gY - o.sz + 4) { o.h = true; bad++; SFX.fail(); if (bad >= 2) ctrl.fail('Gestruikeld!'); }
+            }
+            if (!o.p && o.x < rx - 24) { o.p = true; ok++; st.textContent = `Voorbij: ${ok}/${v.cnt} • Fouten: ${bad}/2`; }
+          });
+          Art.runner(ctx, { x: rx, y: py, sc: .88, gender: ctrl.gender, phase: t * 12, mood: bad ? 2 : 0 });
+          if (ok >= v.cnt && !ctrl.ended) ctrl.win(cfg.winMsg);
+        });
+      }
+    });
+  }
+  regJumpGame({ id: 'ontwijk_plassen', title: 'Ontwijk de waterplassen', kinds: ['waterplassen', 'regenplassen', 'modderplassen'], puddle: true, winMsg: 'Droge voeten gehouden!' });
+
+  // 13. Spons uitknijpen
+  reg({
+    id: 'spons_knijpen', title: 'Spons uitknijpen', cat: 'Verzorging', tl: 22,
+    vars: r => ({ need: r.int(6, 9), spd: r.flt(1.4, 2.4), sz: r.int(36, 50), deg: r.int(26, 33) }),
+    inst: v => `Het is ${v.deg}°C! Tik ${v.need}x op de bewegende loper om de koele spons uit te knijpen!`,
+    sum: v => `${v.deg}°C • ${v.need}x • snelheid ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 240);
+      const st = mkSt(ar, `Afgekoeld: 0 / ${v.need}`);
+      let got = 0, hx = w / 2;
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e);
+        if (Math.hypot(p.x - hx, p.y - 150) <= v.sz + 26) { got++; SFX.koto(got); st.textContent = `Fris! ${got}/${v.need}`; if (got >= v.need) ctrl.win('Heerlijk afgekoeld!'); }
+      });
+      loop(ctrl, (_, t) => {
+        hx = w / 2 + Math.sin(t * v.spd) * 155;
+        paper(ctx, w, h, '#faecd0');
+        ctx.fillStyle = PAL.ochreL; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(hx - v.sz / 2, 54, v.sz, 26, 8); ctx.fill(); ctx.stroke();
+        Art.runner(ctx, { x: hx, y: 215, sc: 1.08, gender: ctrl.gender, phase: t * 8, mood: got < v.need / 2 ? 2 : 0 });
+      });
+    }
+  });
+
+  // 14. Startnummer vastspelden
+  reg({
+    id: 'startnummer_spelden', title: 'Startnummer vastspelden', cat: 'Uitrusting', tl: 24,
+    vars: r => ({ bib: r.int(105, 9876), amp: r.int(14, 36), spd: r.flt(1.3, 2.3), rad: r.int(20, 28) }),
+    inst: v => `Tik in alle 4 rode hoekcirkels om startnummer #${v.bib} vast te spelden!`,
+    sum: v => `Nr #${v.bib} • wind ${v.amp}px • radius ${v.rad}px`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 250);
+      const st = mkSt(ar, 'Spelden: 0 / 4');
+      const cs = [{ ox: -100, oy: -58, p: false }, { ox: 100, oy: -58, p: false }, { ox: -100, oy: 58, p: false }, { ox: 100, oy: 58, p: false }];
+      let sx = 0, sy = 0;
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const p = pos(e);
+        cs.forEach(c => { if (!c.p && Math.hypot(p.x - (w / 2 + sx + c.ox), p.y - (h / 2 + sy + c.oy)) <= v.rad + 14) { c.p = true; SFX.koto(cs.filter(x => x.p).length + 1); } });
+        const d = cs.filter(x => x.p).length; st.textContent = `Spelden: ${d} / 4`;
+        if (d === 4) ctrl.win(`Startnummer #${v.bib} zit vast!`);
+      });
+      loop(ctrl, (_, t) => {
+        const f = 1 - cs.filter(x => x.p).length * .2;
+        sx = Math.sin(t * v.spd) * v.amp * f; sy = Math.cos(t * v.spd * 1.3) * v.amp * .4 * f;
+        paper(ctx, w, h, '#e8dcc2');
+        ctx.fillStyle = PAL.indigo; ctx.fillRect(85, 16, w - 170, h - 32);
+        const bx = w / 2 + sx, by = h / 2 + sy;
+        ctx.fillStyle = PAL.washi; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.fillRect(bx - 120, by - 74, 240, 148); ctx.strokeRect(bx - 120, by - 74, 240, 148);
+        ctx.fillStyle = PAL.sumi; ctx.font = '900 40px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(v.bib), bx, by + 16);
+        cs.forEach(c => {
+          ctx.fillStyle = c.p ? PAL.pine : 'rgba(199,60,42,.32)'; ctx.strokeStyle = c.p ? PAL.sumi : PAL.verm;
+          ctx.beginPath(); ctx.arc(bx + c.ox, by + c.oy, v.rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = c.p ? PAL.washi : PAL.verm; ctx.font = 'bold 14px sans-serif'; ctx.fillText(c.p ? '✓' : '📍', bx + c.ox, by + c.oy + 5);
+        });
+      });
+    }
+  });
+
+  // 15. Kies de juiste schoenmaat
+  reg({
+    id: 'schoenmaat', title: 'Kies de juiste schoenmaat', cat: 'Puzzel', tl: 24,
+    vars: r => {
+      const eu = r.int(37, 45), plus = r.pick([0, 1]), tgt = eu + plus, cnt = r.int(6, 9), col = r.pick(COLS.slice(0, 4));
+      const opts = r.shuf(Array.from(new Set([tgt, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46])).slice(0, cnt));
+      if (!opts.includes(tgt)) opts[0] = tgt;
+      return { eu, plus, tgt, cnt, col, opts: r.shuf(opts) };
+    },
+    inst: v => v.plus ? `Je normale maat is EU ${v.eu}, maar neem voor de marathon 1 maat GROTER!` : `Pak snel hardloopschoenen in maat EU ${v.tgt}!`,
+    sum: v => `Doel EU ${v.tgt} • ${v.cnt} dozen • ${v.col.l}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, 'Tik de juiste schoenendoos aan!');
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(3,1fr)'; ar.appendChild(g);
+      v.opts.forEach(eu => {
+        const b = document.createElement('button'); b.className = 'mg-tile'; b.style.borderLeft = `9px solid ${v.col.hex}`;
+        b.innerHTML = `<span>👟</span><span>EU ${eu}</span>`;
+        b.onclick = () => {
+          if (ctrl.ended) return;
+          if (eu === v.tgt) { b.classList.add('good'); ctrl.win(`Maat EU ${eu} past perfect!`); }
+          else { b.classList.add('bad'); SFX.fail(); st.textContent = `EU ${eu} past niet!`; }
+        };
+        g.appendChild(b);
+      });
+    }
+  });
+
+  // 16. Smeer zonnebrand
+  reg({
+    id: 'zonnebrand', title: 'Smeer zonnebrand', cat: 'Verzorging', tl: 24,
+    vars: r => { const cnt = r.int(5, 7); return { cnt, rad: r.int(24, 34), uv: r.pick(['UV 6', 'UV 8', 'UV 9']), pts: Array.from({ length: cnt }, () => ({ x: r.int(105, 395), y: r.int(55, 205) })) }; },
+    inst: v => `Zonkracht ${v.uv}! Wrijf met je vinger/muis over alle ${v.cnt} rode plekken!`,
+    sum: v => `${v.uv} • ${v.cnt} plekken • straal ${v.rad}px`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 250);
+      const st = mkSt(ar, `Ingesmeerd: 0 / ${v.cnt}`);
+      const pts = v.pts.map(p => ({ ...p, c: 0 })); let rub = false;
+      const doRub = p => {
+        if (!rub || ctrl.ended) return; let d = 0;
+        pts.forEach(s => { if (Math.hypot(p.x - s.x, p.y - s.y) <= v.rad + 22) { const w0 = s.c >= 1; s.c = Math.min(1, s.c + .18); if (!w0 && s.c >= 1) SFX.koto(d + 2); } if (s.c >= 1) d++; });
+        st.textContent = `Ingesmeerd: ${d} / ${v.cnt}`;
+        if (d >= v.cnt) ctrl.win('Volledig beschermd tegen de zon!');
+      };
+      bindTouch(cv, 'pointerdown', e => { e.preventDefault(); rub = true; doRub(pos(e)); });
+      bindTouch(cv, 'pointermove', e => { if (rub) { e.preventDefault(); doRub(pos(e)); } });
+      bindWinUp(ctrl, () => { rub = false; });
+      loop(ctrl, () => {
+        paper(ctx, w, h, '#f6e8cb');
+        ctx.fillStyle = '#f2cfa9'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(75, 25, w - 150, h - 50, 30); ctx.fill(); ctx.stroke();
+        pts.forEach(s => {
+          ctx.fillStyle = s.c >= 1 ? 'rgba(244,236,218,.92)' : `rgba(199,60,42,${.75 - s.c * .5})`;
+          ctx.strokeStyle = s.c >= 1 ? PAL.pine : PAL.verm; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(s.x, s.y, v.rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = PAL.sumi; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center'; ctx.fillText(s.c >= 1 ? '✓' : '☀️', s.x, s.y + 5);
+        });
+      });
+    }
+  });
+
+  // 17. Sportdrank mixen
+  reg({
+    id: 'sportdrank_mix', title: 'Sportdrank mixen', cat: 'Voeding', tl: 24,
+    vars: r => ({ tgt: r.int(55, 82), tol: r.int(8, 12), spd: r.int(34, 52), flv: r.pick(['Citroen-Zout', 'Yuzu-Mix', 'Bessen-Isotoon']) }),
+    inst: v => `Houd de knop ingedrukt en laat los precies in het groene vak (${v.tgt}% ±${v.tol}%)!`,
+    sum: v => `${v.flv} • doel ${v.tgt}% ±${v.tol}%`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 440, 215);
+      const st = mkSt(ar, `Doel: ${v.tgt}% (±${v.tol}%)`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-i'; btn.textContent = `💧 Houd vast om ${v.flv} te gieten`; ar.appendChild(btn);
+      let pour = false, lvl = 0;
+      const done = () => {
+        if (!pour || ctrl.ended) return; pour = false;
+        if (Math.abs(lvl - v.tgt) <= v.tol) ctrl.win(`Perfecte mix op ${Math.round(lvl)}%!`);
+        else if (lvl > v.tgt + v.tol) ctrl.fail(`Overgelopen (${Math.round(lvl)}%)!`);
+        else st.textContent = `Nog te weinig (${Math.round(lvl)}%) — giet rustig bij!`;
+      };
+      bindTouch(btn, 'pointerdown', e => { e.preventDefault(); if (!ctrl.ended) pour = true; });
+      bindWinUp(ctrl, done);
+      loop(ctrl, dt => {
+        if (pour) { lvl = Math.min(100, lvl + v.spd * dt); if (lvl >= 100) done(); }
+        paper(ctx, w, h);
+        const bx = w / 2 - 52, by = 18, bw = 104, bh = 178, lh = (lvl / 100) * bh;
+        ctx.fillStyle = '#539ec4'; ctx.fillRect(bx, by + bh - lh, bw, lh);
+        const tB = by + bh - ((v.tgt + v.tol) / 100) * bh, bB = by + bh - ((v.tgt - v.tol) / 100) * bh;
+        ctx.fillStyle = 'rgba(52,94,69,.36)'; ctx.fillRect(bx - 12, tB, bw + 24, bB - tB);
+        ctx.strokeStyle = PAL.pine; ctx.strokeRect(bx - 12, tB, bw + 24, bB - tB);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3; ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(lvl)}%`, w / 2, by + bh / 2);
+      });
+    }
+  });
+
+  // 18. Zweetbandje omdoen
+  reg({
+    id: 'zweetband', title: 'Hachimaki zweetband', cat: 'Timing', tl: 22,
+    vars: r => ({ col: r.pick(COLS.slice(0, 4)), spd: r.flt(2.0, 3.2), tol: r.int(13, 20), rnd: r.int(2, 3) }),
+    inst: v => `Tik "Knoop vast!" precies als de ${v.col.l.toLowerCase()} ring op de gouden cirkel ligt (${v.rnd}x)!`,
+    sum: v => `${v.col.l} • ${v.rnd}x • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 440, 205);
+      const st = mkSt(ar, `Knopen: 0 / ${v.rnd}`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '🎌 Knoop zweetband vast!'; ar.appendChild(btn);
+      let got = 0, rCur = 40;
+      btn.onclick = () => {
+        if (ctrl.ended) return;
+        if (Math.abs(rCur - 64) <= v.tol) { got++; SFX.koto(got + 3); st.textContent = `Strak! ${got}/${v.rnd}`; if (got >= v.rnd) ctrl.win('Hachimaki zit strak!'); }
+        else { SFX.fail(); st.textContent = 'Net naast de gouden ring!'; }
+      };
+      loop(ctrl, (_, t) => {
+        rCur = 64 + Math.sin(t * v.spd) * 40; paper(ctx, w, h);
+        ctx.strokeStyle = 'rgba(209,150,50,.4)'; ctx.lineWidth = v.tol * 1.1; ctx.beginPath(); ctx.arc(w / 2, h / 2, 64, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w / 2, h / 2, 64, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = v.col.hex; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(w / 2, h / 2, rCur, 0, Math.PI * 2); ctx.stroke();
+      });
+    }
+  });
+
+  // 19. GPS-horloge starten
+  reg({
+    id: 'gps_horloge', title: 'GPS-horloge starten', cat: 'Reactie', tl: 20,
+    vars: r => ({ del: r.flt(1.5, 4.2), win: r.flt(1.2, 1.9), sat: r.int(4, 7), col: r.pick(COLS.slice(0, 4)) }),
+    inst: v => `Wacht tot de ${v.sat} satellieten GROEN zijn en tik binnen ${v.win}s op START!`,
+    sum: v => `${v.sat} satellieten • wacht ${v.del}s • reactie ${v.win}s`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 420, 195);
+      const st = mkSt(ar, 'Satellieten zoeken... Wacht op GROEN!');
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-g'; btn.textContent = '⏱️ START GPS'; ar.appendChild(btn);
+      let el = 0, locked = false, lt = 0;
+      btn.onclick = () => { if (ctrl.ended) return; if (!locked) ctrl.fail('Te vroeg! Nog geen GPS.'); else ctrl.win(`GPS gestart in ${(el - lt).toFixed(2)}s!`); };
+      loop(ctrl, dt => {
+        el += dt;
+        if (!locked && el >= v.del) { locked = true; lt = el; SFX.koto(6); st.textContent = 'GROEN! TIK NU OP START!'; }
+        if (locked && el - lt > v.win) { ctrl.fail('Te laat gedrukt!'); return; }
+        paper(ctx, w, h);
+        ctx.fillStyle = v.col.hex; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = locked ? '#d7eedc' : '#262b30'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const lit = locked ? v.sat : Math.min(v.sat - 1, Math.floor((el / v.del) * v.sat));
+        for (let i = 0; i < v.sat; i++) { ctx.fillStyle = i < lit ? (locked ? PAL.pine : PAL.ochre) : '#555'; ctx.fillRect(w / 2 - v.sat * 6 + i * 12 + 2, h / 2 - 20 - i * 2.5, 7, 15 + i * 2.5); }
+        ctx.fillStyle = locked ? PAL.pine : PAL.washi; ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center'; ctx.fillText(locked ? 'GPS OK!' : 'ZOEKEN...', w / 2, h / 2 + 26);
+      });
+    }
+  });
+
+  // 20. Beker in prullenbak
+  reg({
+    id: 'beker_gooien', title: 'Beker in de prullenbak', cat: 'Mikken', tl: 26,
+    vars: r => ({ need: r.int(2, 4), spd: r.int(70, 140), bw: r.int(68, 96), wind: r.int(-30, 30) }),
+    inst: v => `Tik in de richting van de bewegende prullenbak om ${v.need} bekers raak te gooien (wind: ${v.wind})!`,
+    sum: v => `${v.need} bekers • bak ${v.bw}px • wind ${v.wind}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 250);
+      const st = mkSt(ar, `Raak: 0 / ${v.need}`);
+      let hits = 0, bx = w / 2, dir = 1; const cups = [];
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return; const p = pos(e); SFX.clack();
+        cups.push({ x: w / 2, y: h - 26, vx: (p.x - w / 2) * 1.9, vy: -350 });
+      });
+      loop(ctrl, dt => {
+        bx += dir * v.spd * dt; if (bx < v.bw / 2 + 16) dir = 1; if (bx > w - v.bw / 2 - 16) dir = -1;
+        paper(ctx, w, h);
+        ctx.fillStyle = PAL.pine; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.fillRect(bx - v.bw / 2, 42, v.bw, 40); ctx.strokeRect(bx - v.bw / 2, 42, v.bw, 40);
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 12px serif'; ctx.textAlign = 'center'; ctx.fillText('AFVAL', bx, 66);
+        for (let i = cups.length - 1; i >= 0; i--) {
+          const c = cups[i]; c.vx += v.wind * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+          ctx.fillStyle = PAL.washi; ctx.fillRect(c.x - 10, c.y - 12, 20, 24); ctx.strokeRect(c.x - 10, c.y - 12, 20, 24);
+          if (c.y <= 82 && c.y >= 38 && Math.abs(c.x - bx) <= v.bw / 2) {
+            hits++; SFX.koto(hits + 2); cups.splice(i, 1); st.textContent = `Raak: ${hits}/${v.need}`;
+            if (hits >= v.need) ctrl.win('Netjes opgeruimd!');
+          } else if (c.y < -25 || c.x < -25 || c.x > w + 25) cups.splice(i, 1);
+        }
+      });
+    }
+  });
+
+  // 21. Sinaasappelpartje vangen
+  reg({
+    id: 'sinaasappel_vangen', title: 'Sinaasappelpartje vangen', cat: 'Behendigheid', tl: 26,
+    vars: r => ({ need: r.int(5, 8), spd: r.int(150, 215), bad: r.flt(.2, .34), wind: r.int(-26, 26) }),
+    inst: v => `Sleep je mand naar links/rechts en vang ${v.need} sinaasappelpartjes 🍊 (ontwijk stenen 🪨)!`,
+    sum: v => `${v.need} partjes • val ${v.spd} • wind ${v.wind}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 250);
+      const st = mkSt(ar, `Gevangen: 0 / ${v.need}`);
+      let bx = w / 2, got = 0, spT = 0; const dr = [];
+      const mv = e => { e.preventDefault(); bx = Math.max(44, Math.min(w - 44, pos(e).x)); };
+      bindTouch(cv, 'pointerdown', mv); bindTouch(cv, 'pointermove', mv);
+      loop(ctrl, dt => {
+        spT += dt; if (spT > .55) { spT = 0; dr.push({ x: 38 + Math.random() * (w - 76), y: -18, bad: Math.random() < v.bad }); }
+        paper(ctx, w, h);
+        ctx.fillStyle = PAL.ochre; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(bx - 44, h - 36, 88, 24, 8); ctx.fill(); ctx.stroke();
+        for (let i = dr.length - 1; i >= 0; i--) {
+          const d = dr[i]; d.y += v.spd * dt; d.x += v.wind * dt;
+          ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.bad ? '🪨' : '🍊', d.x, d.y);
+          if (d.y > h - 44 && d.y < h - 8 && Math.abs(d.x - bx) < 48) {
+            dr.splice(i, 1);
+            if (d.bad) { SFX.fail(); got = Math.max(0, got - 1); st.textContent = `Oeps! (${got}/${v.need})`; }
+            else { got++; SFX.koto(got + 1); st.textContent = `Gevangen: ${got}/${v.need}`; if (got >= v.need) ctrl.win('Vitamine C binnen!'); }
+          } else if (d.y > h + 20) dr.splice(i, 1);
+        }
+      });
+    }
+  });
+
+  // 22. Knoop uit je oortjes
+  reg({
+    id: 'oortjes_ontwarren', title: 'Knoop uit je oortjes', cat: 'Puzzel', tl: 32,
+    vars: r => {
+      const n = r.int(4, 5), mode = r.pick(['oplopend', 'aflopend']);
+      const base = Array.from({ length: n }, (_, i) => i + 1);
+      let sh = r.shuf(base); if (sh.every((x, i) => x === base[i])) [sh[0], sh[1]] = [sh[1], sh[0]];
+      return { n, col: r.pick(COLS.slice(0, 4)), sh, mode };
+    },
+    inst: v => `Tik 2 onderste stekkers aan om ze te wisselen tot de draden netjes ${v.mode} (groen) lopen!`,
+    sum: v => `${v.n} draden • ${v.col.l} • ${v.mode}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 480, 245);
+      mkSt(ar, 'Tik 2 onderste stekkers om te verwisselen!');
+      const bot = v.sh.slice(), top = v.mode === 'oplopend' ? Array.from({ length: v.n }, (_, i) => i + 1) : Array.from({ length: v.n }, (_, i) => v.n - i);
+      let sel = -1; const sx = i => 75 + (i / (v.n - 1)) * (w - 150);
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return; const p = pos(e);
+        for (let i = 0; i < v.n; i++) {
+          if (Math.hypot(p.x - sx(i), p.y - 196) < 38) {
+            if (sel === -1) { sel = i; SFX.clack(); }
+            else { [bot[sel], bot[i]] = [bot[i], bot[sel]]; sel = -1; SFX.koto(3); if (bot.every((x, idx) => x === top[idx])) ctrl.win('Oortjes ontward!'); }
+            break;
+          }
+        }
+      });
+      loop(ctrl, () => {
+        paper(ctx, w, h);
+        for (let i = 0; i < v.n; i++) {
+          const bi = bot.indexOf(top[i]);
+          ctx.strokeStyle = bi !== i ? PAL.verm : PAL.pine; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(sx(i), 48); ctx.bezierCurveTo(sx(i), 122, sx(bi), 122, sx(bi), 196); ctx.stroke();
+        }
+        for (let i = 0; i < v.n; i++) {
+          const x = sx(i); ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+          ctx.fillStyle = PAL.indigo; ctx.beginPath(); ctx.arc(x, 48, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = PAL.washi; ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(top[i], x, 48);
+          ctx.fillStyle = sel === i ? PAL.ochre : v.col.hex; ctx.beginPath(); ctx.arc(x, 196, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sel === i ? PAL.sumi : v.col.ink; ctx.fillText(bot[i], x, 196);
+        }
+      });
+    }
+  });
+
+  // 23. Vaseline tegen schuren
+  reg({
+    id: 'schuurplek_zalf', title: 'Vaseline tegen schuren', cat: 'Verzorging', tl: 22,
+    vars: r => ({ need: r.int(6, 9), life: r.flt(1.15, 1.75), z: r.pick(['Schouders', 'Voeten', 'Dijen', 'Oksels']), rad: r.int(24, 32) }),
+    inst: v => `Tik snel op ${v.need} rode schuurplekken (${v.z}) om ze direct in te smeren!`,
+    sum: v => `${v.z} • ${v.need} plekken • ${v.life}s`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 240);
+      const st = mkSt(ar, `Verzorgd: 0 / ${v.need}`);
+      let ok = 0, cur = null;
+      const nxt = () => { cur = { x: 56 + Math.random() * (w - 112), y: 52 + Math.random() * (h - 104), l: v.life }; };
+      nxt();
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended || !cur) return;
+        const p = pos(e);
+        if (Math.hypot(p.x - cur.x, p.y - cur.y) <= v.rad + 16) {
+          ok++; SFX.koto(ok + 1); st.textContent = `Verzorgd: ${ok}/${v.need}`;
+          if (ok >= v.need) ctrl.win('Geen blaren of schuurplekken!'); else nxt();
+        }
+      });
+      loop(ctrl, dt => {
+        if (cur) { cur.l -= dt; if (cur.l <= 0) nxt(); }
+        paper(ctx, w, h);
+        if (cur) {
+          ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cur.x, cur.y, v.rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = PAL.ochre; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cur.x, cur.y, v.rad + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cur.l / v.life)); ctx.stroke();
+          ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🩹', cur.x, cur.y);
+        }
+      });
+    }
+  });
+
+  // 24. Beste energiereep
+  reg({
+    id: 'energiereep', title: 'Kies de beste energiereep', cat: 'Puzzel', tl: 24,
+    vars: r => {
+      const cr = r.pick([{ k: 'kh', l: 'MEESTE koolhydraten', m: true }, { k: 'vet', l: 'MINSTE vet', m: false }, { k: 'z', l: 'MEESTE zout (mg)', m: true }]);
+      const cnt = r.int(4, 6), nms = r.shuf(['Matcha-Rijst', 'Yuzu-Haver', 'Sesam-Honing', 'Bessen-Boost', 'Gember-Kracht', 'Kersen-Mix']).slice(0, cnt);
+      const bars = nms.map((n, i) => ({ n, kh: r.int(18, 46) + i * 2, vet: r.int(2, 16), z: r.int(80, 310) }));
+      let best = 0; bars.forEach((b, i) => { if (cr.m ? b[cr.k] > bars[best][cr.k] : b[cr.k] < bars[best][cr.k]) best = i; });
+      bars[best][cr.k] += cr.m ? 10 : -1; if (bars[best][cr.k] < 1) bars[best][cr.k] = 1;
+      bars.forEach((b, i) => { if (i !== best && b[cr.k] === bars[best][cr.k]) b[cr.k] += cr.m ? -2 : 2; });
+      return { cr, cnt, bars, best };
+    },
+    inst: v => `Kies de energiereep met de ${v.cr.l}!`,
+    sum: v => `${v.cr.l} • ${v.cnt} repen`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Zoek: ${v.cr.l}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = '1fr 1fr'; ar.appendChild(g);
+      v.bars.forEach((b, i) => {
+        const btn = document.createElement('button'); btn.className = 'mg-tile';
+        btn.innerHTML = `<strong style="color:#1e4266">${b.n}</strong><small>KH ${b.kh}g • Vet ${b.vet}g • Zout ${b.z}mg</small>`;
+        btn.onclick = () => {
+          if (ctrl.ended) return;
+          if (i === v.best) { btn.classList.add('good'); ctrl.win(`${b.n} geeft topenergie!`); }
+          else { btn.classList.add('bad'); SFX.fail(); st.textContent = 'Vergelijk de cijfers nog eens!'; }
+        };
+        g.appendChild(btn);
+      });
+    }
+  });
+
+  // 25. Ademhalingsritme
+  reg({
+    id: 'ademhaling', title: 'Ademhalingsritme', cat: 'Ritme', tl: 26,
+    vars: r => ({ need: r.int(4, 6), spd: r.flt(1.7, 2.6), tol: r.flt(.26, .36), cad: r.pick(['2-2 ritme', '3-2 ritme', '3-3 ritme']) }),
+    inst: v => `Tik "🌬️ ADEM!" elke keer als de bol op de bovenste of onderste golfkam is (${v.need}x • ${v.cad})!`,
+    sum: v => `${v.cad} • ${v.need}x • golf ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 500, 200);
+      const st = mkSt(ar, `Ademhalingen: 0 / ${v.need}`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-i'; btn.textContent = '🌬️ ADEM IN / UIT'; ar.appendChild(btn);
+      let hits = 0, ph = 0, lastH = -1;
+      btn.onclick = () => {
+        if (ctrl.ended) return;
+        const val = Math.sin(ph), hId = Math.floor((ph + Math.PI / 2) / Math.PI);
+        if (Math.abs(val) >= 1 - v.tol && hId !== lastH) { lastH = hId; hits++; SFX.koto(hits + 1); st.textContent = `${val > 0 ? 'IN!' : 'UIT!'} (${hits}/${v.need})`; if (hits >= v.need) ctrl.win('Rustige ademhaling!'); }
+        else { SFX.clack(); st.textContent = 'Wacht op de groene golfkam!'; }
+      };
+      loop(ctrl, dt => {
+        ph += dt * v.spd; paper(ctx, w, h, '#ebf2f6');
+        ctx.fillStyle = 'rgba(52,94,69,.2)'; ctx.fillRect(0, h / 2 - 72, w, 26); ctx.fillRect(0, h / 2 + 46, w, 26);
+        ctx.strokeStyle = PAL.indigo; ctx.lineWidth = 4; ctx.beginPath();
+        for (let x = 16; x <= w - 16; x += 6) { const y = h / 2 - Math.sin(ph - (w / 2 - x) * .016) * 64; x === 16 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.stroke();
+        const cy = h / 2 - Math.sin(ph) * 64;
+        ctx.fillStyle = Math.abs(Math.sin(ph)) >= 1 - v.tol ? PAL.pine : PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(w / 2, cy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    }
+  });
+
+  // 26. Houd je tempo vast
+  reg({
+    id: 'tempo_vasthouden', title: 'Houd je tempo vast', cat: 'Tempo', tl: 24,
+    vars: r => ({ pace: r.pick(['4:15', '4:30', '5:00', '5:15', '5:45']), hold: r.flt(3.8, 5.2), dec: r.int(24, 38), kick: r.int(13, 19) }),
+    inst: v => `Tik rustig op "👟 STAP!" om je snelheid ${v.hold}s in het gouden ${v.pace}/km vak te houden!`,
+    sum: v => `${v.pace}/km • ${v.hold}s • verval ${v.dec}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 180);
+      const st = mkSt(ar, `Op schema: 0.0 / ${v.hold}s`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '👟 STAP!'; ar.appendChild(btn);
+      let spd = 52, held = 0;
+      btn.onclick = () => { if (!ctrl.ended) { spd = Math.min(100, spd + v.kick); SFX.clack(); } };
+      loop(ctrl, dt => {
+        spd = Math.max(0, spd - v.dec * dt);
+        const ok = spd >= 40 && spd <= 70; if (ok) held += dt;
+        paper(ctx, w, h);
+        ctx.fillStyle = '#ddd0b4'; ctx.fillRect(26, 66, w - 52, 42);
+        ctx.fillStyle = ok ? 'rgba(52,94,69,.5)' : 'rgba(209,150,50,.45)'; ctx.fillRect(26 + (w - 52) * .4, 66, (w - 52) * .3, 42);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5; ctx.strokeRect(26, 66, w - 52, 42);
+        const x = 26 + (w - 52) * (spd / 100); ctx.fillStyle = PAL.verm; ctx.fillRect(x - 6, 54, 12, 66); ctx.strokeRect(x - 6, 54, 12, 66);
+        st.textContent = `Tempo ${v.pace}/km: ${held.toFixed(1)} / ${v.hold}s`;
+        if (held >= v.hold) ctrl.win(`Strak op ${v.pace} min/km!`);
+      });
+    }
+  });
+
+  // 27. Hartslag verlagen
+  reg({
+    id: 'hartslag_kalmeren', title: 'Hartslag verlagen', cat: 'Lichaam', tl: 28,
+    vars: r => ({ sBpm: r.int(176, 190), tBpm: r.int(146, 158), spd: r.flt(1.1, 1.7), drop: r.int(12, 17) }),
+    inst: v => `Houd vast als de cirkel GROEIT, laat los als hij KRIMPT. Verlaag hartslag naar ${v.tBpm} BPM!`,
+    sum: v => `${v.sBpm} → ${v.tBpm} BPM • ritme ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 440, 200);
+      const st = mkSt(ar, `Hartslag: ${v.sBpm} BPM`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-g'; btn.textContent = 'Houd vast bij GROEIEN • Laat los bij KRIMPEN'; ar.appendChild(btn);
+      let hold = false, bpm = v.sBpm, ph = 0;
+      bindTouch(btn, 'pointerdown', e => { e.preventDefault(); hold = true; });
+      bindWinUp(ctrl, () => { hold = false; });
+      loop(ctrl, dt => {
+        ph += dt * v.spd; const grow = Math.cos(ph) >= 0, ok = (grow && hold) || (!grow && !hold);
+        bpm = ok ? Math.max(v.tBpm - 2, bpm - v.drop * dt) : Math.min(v.sBpm + 4, bpm + 6 * dt);
+        paper(ctx, w, h, '#f2eee4');
+        const r = 46 + Math.sin(ph) * 26;
+        ctx.fillStyle = ok ? 'rgba(52,94,69,.35)' : 'rgba(199,60,42,.25)'; ctx.strokeStyle = ok ? PAL.pine : PAL.verm; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 19px monospace'; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(bpm)} BPM`, w / 2, h / 2 + 6);
+        ctx.font = 'bold 12.5px serif'; ctx.fillText(grow ? 'GROEIT — HOUD VAST' : 'KRIMPT — LAAT LOS', w / 2, 22);
+        st.textContent = `${Math.round(bpm)} BPM (doel ≤ ${v.tBpm})`;
+        if (bpm <= v.tBpm) ctrl.win('Hartslag onder controle!');
+      });
+    }
+  });
+
+  // 28. Steek in je zij wegmasseren
+  reg({
+    id: 'steek_zij', title: 'Steek in je zij wegmasseren', cat: 'Lichaam', tl: 24,
+    vars: r => ({ side: r.pick(['linkerzij', 'rechterzij']), rot: r.int(4, 6), rad: r.int(55, 74), dir: r.pick(['met de klok mee', 'tegen de klok in']) }),
+    inst: v => `Draai met je vinger/muis ${v.rot} rondjes (${v.dir}) over het rode punt op je ${v.side}!`,
+    sum: v => `${v.side} • ${v.rot} rondjes • ${v.dir}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 460, 240);
+      const st = mkSt(ar, `Rondjes: 0.0 / ${v.rot}`);
+      const cx = v.side === 'linkerzij' ? w * .38 : w * .62, cy = h / 2;
+      let rub = false, la = null, tot = 0;
+      const mv = p => {
+        if (!rub || ctrl.ended) return;
+        const d = Math.hypot(p.x - cx, p.y - cy);
+        if (d > 12 && d < v.rad + 65) {
+          const a = Math.atan2(p.y - cy, p.x - cx);
+          if (la !== null) {
+            let da = a - la; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
+            const sg = v.dir === 'met de klok mee' ? 1 : -1;
+            if (da * sg > 0) tot += Math.abs(da);
+          }
+          la = a; const tr = tot / (Math.PI * 2); st.textContent = `Rondjes: ${tr.toFixed(1)} / ${v.rot}`;
+          if (tr >= v.rot) ctrl.win('Steek verdwenen!');
+        }
+      };
+      bindTouch(cv, 'pointerdown', e => { e.preventDefault(); rub = true; la = null; mv(pos(e)); });
+      bindTouch(cv, 'pointermove', e => { if (rub) { e.preventDefault(); mv(pos(e)); } });
+      bindWinUp(ctrl, () => { rub = false; la = null; });
+      loop(ctrl, () => {
+        const pr = Math.min(1, tot / (Math.PI * 2 * v.rot)); paper(ctx, w, h);
+        ctx.fillStyle = `rgba(199,60,42,${.65 * (1 - pr)})`; ctx.beginPath(); ctx.arc(cx, cy, v.rad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = PAL.pine; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, v.rad, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center'; ctx.fillText(v.dir === 'met de klok mee' ? '↻ Draai' : '↺ Draai', cx, cy + 5);
+      });
+    }
+  });
+
+  // 29. Kramp in je kuit
+  reg({
+    id: 'kramp_kuit', title: 'Kramp in je kuit', cat: 'Lichaam', tl: 22,
+    vars: r => ({ leg: r.pick(['linkerkuit', 'rechterkuit']), taps: r.int(11, 18), dec: r.flt(1.2, 2.2), hold: r.flt(1.4, 2.2) }),
+    inst: v => `Tik snel om je ${v.leg} los te kloppen en houd daarna ${v.hold}s je tenen opgerekt!`,
+    sum: v => `${v.leg} • ${v.taps}x • ${v.hold}s rekken`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, 'Stap 1: Tik snel om de knoop los te kloppen!');
+      const m = document.createElement('div'); m.className = 'mg-meter'; const fl = document.createElement('div'); fl.className = 'mg-mfill'; fl.style.width = '0%'; m.appendChild(fl); ar.appendChild(m);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = `💥 Loskloppen (${v.leg})`; ar.appendChild(btn);
+      let ph = 1, pr = 0, hold = false, ha = 0;
+      bindTouch(btn, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        if (ph === 1) {
+          pr += 100 / v.taps; SFX.taiko(140);
+          if (pr >= 100) { ph = 2; pr = 0; btn.className = 'uk-btn uk-btn-g'; btn.textContent = `🦶 Houd ingedrukt (${v.hold}s)`; st.textContent = `Stap 2: Houd ${v.hold}s vast!`; }
+        } else hold = true;
+      });
+      bindWinUp(ctrl, () => { hold = false; });
+      loop(ctrl, dt => {
+        if (ph === 1) { pr = Math.max(0, pr - v.dec * 4 * dt); fl.style.width = Math.min(100, pr) + '%'; }
+        else { if (hold) ha += dt; fl.style.width = Math.min(100, (ha / v.hold) * 100) + '%'; if (ha >= v.hold) ctrl.win('Kramp is weg!'); }
+      });
+    }
+  });
+
+  // 30. Schud je armen los
+  reg({
+    id: 'armen_lossen', title: 'Schud je armen los', cat: 'Lichaam', tl: 20,
+    vars: r => ({ need: r.int(14, 22), start: r.pick(['LINKS', 'RECHTS']), dec: r.flt(.5, 1.2), st: r.pick(['Afwisselend', 'Vlot los']) }),
+    inst: v => `Tik afwisselend LINKS en RECHTS (begin met ${v.start}) tot ${v.need}x!`,
+    sum: v => `${v.need}x • start ${v.start} • ${v.st}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Begin met ${v.start}! (0/${v.need})`);
+      const m = document.createElement('div'); m.className = 'mg-meter'; const fl = document.createElement('div'); fl.className = 'mg-mfill'; fl.style.width = '0%'; m.appendChild(fl); ar.appendChild(m);
+      const row = document.createElement('div'); row.className = 'c-row2'; row.style.width = '100%'; row.style.maxWidth = '420px';
+      const bL = document.createElement('button'); bL.className = 'uk-btn uk-btn-i'; bL.textContent = '💪 LINKS';
+      const bR = document.createElement('button'); bR.className = 'uk-btn uk-btn-p'; bR.textContent = 'RECHTS 💪';
+      row.append(bL, bR); ar.appendChild(row);
+      let exp = v.start, cnt = 0;
+      const hit = s => {
+        if (ctrl.ended) return;
+        if (s === exp) { cnt++; exp = s === 'LINKS' ? 'RECHTS' : 'LINKS'; SFX.clack(); fl.style.width = (cnt / v.need) * 100 + '%'; st.textContent = `Nu ${exp}! (${cnt}/${v.need})`; if (cnt >= v.need) ctrl.win('Schouders heerlijk los!'); }
+        else { SFX.fail(); st.textContent = `Tik op ${exp}!`; }
+      };
+      bL.onclick = () => hit('LINKS'); bR.onclick = () => hit('RECHTS');
+    }
+  });
+
+  // 31. Pasfrequentie (Cadans)
+  reg({
+    id: 'cadans_180', title: 'Pasfrequentie (Cadans)', cat: 'Ritme', tl: 24,
+    vars: r => ({ bpm: r.pick([105, 120, 135, 150]), need: r.int(6, 9), win: r.int(175, 225), foot: r.pick(['Links', 'Rechts']) }),
+    inst: v => `Tik op de maat van de taiko-metronoom (${v.bpm} BPM) voor ${v.need} zuivere passen!`,
+    sum: v => `${v.bpm} BPM • ${v.need} passen • ±${v.win}ms`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 440, 180);
+      const st = mkSt(ar, `Passen: 0 / ${v.need}`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '🥁 STAP OP DE MAAT'; ar.appendChild(btn);
+      const per = 60 / v.bpm; let acc = 0, lb = -1, hits = 0, sb = -1;
+      btn.onclick = () => {
+        if (ctrl.ended) return;
+        const bp = acc / per, nr = Math.round(bp), err = Math.abs(bp - nr) * per * 1000;
+        if (err <= v.win && nr !== sb) { sb = nr; hits++; SFX.koto(hits + 2); st.textContent = `Raak! ${hits}/${v.need}`; if (hits >= v.need) ctrl.win('Cadans perfect gelockt!'); }
+        else { SFX.fail(); st.textContent = 'Net naast de puls!'; }
+      };
+      loop(ctrl, dt => {
+        acc += dt; const bn = Math.floor(acc / per); if (bn !== lb) { lb = bn; SFX.tick(); }
+        const fr = (acc % per) / per, pl = Math.max(0, 1 - Math.min(fr, 1 - fr) * 4);
+        paper(ctx, w, h);
+        ctx.fillStyle = pl > .3 ? PAL.verm : PAL.indigo; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, 32 + pl * 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 15px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(bn % 2 === 0 ? 'LINKS' : 'RECHTS', w / 2, h / 2);
+      });
+    }
+  });
+
+  // 32. Ideale looplijn (Apex)
+  reg({
+    id: 'ideale_looplijn', title: 'Ideale looplijn (Apex)', cat: 'Tactiek', tl: 24,
+    vars: r => { const b = r.int(4, 6); return { b, pat: Array.from({ length: b }, () => r.pick(['links', 'rechts'])), spd: r.int(110, 165), col: r.pick([PAL.indigo, PAL.pine, PAL.verm]) }; },
+    inst: v => `Tik bij elke bocht op de BINNENBOCHT (kortste lijn) — ${v.b} bochten!`,
+    sum: v => `${v.b} bochten • ${v.pat.map(x => x[0].toUpperCase()).join('-')}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 480, 235);
+      const st = mkSt(ar, `Bocht 1 / ${v.b}`);
+      let idx = 0;
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return;
+        const side = pos(e).x < w / 2 ? 'links' : 'rechts';
+        if (side === v.pat[idx]) { idx++; SFX.koto(idx + 1); if (idx >= v.b) ctrl.win('Geen meter te veel gelopen!'); else st.textContent = `Bocht ${idx + 1} / ${v.b}`; }
+        else { SFX.fail(); st.textContent = 'Buitenbocht! Kies waar de weg heen buigt!'; }
+      });
+      loop(ctrl, () => {
+        const d = v.pat[idx] || 'links'; paper(ctx, w, h, '#dfe8d8');
+        ctx.strokeStyle = '#c8b89a'; ctx.lineWidth = 128; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(w / 2, h + 10); ctx.quadraticCurveTo(w / 2, h * .45, d === 'links' ? 56 : w - 56, 30); ctx.stroke();
+        [{ x: w * .28, l: 'LINKS' }, { x: w * .72, l: 'RECHTS' }].forEach(b => {
+          ctx.fillStyle = PAL.washi; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(b.x, h * .58, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = PAL.sumi; ctx.font = 'bold 13px serif'; ctx.textAlign = 'center'; ctx.fillText(b.l, b.x, h * .58 + 5);
+        });
+        ctx.fillStyle = PAL.indigo; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Weg buigt naar ${d.toUpperCase()}`, w / 2, 22);
+      });
+    }
+  });
+
+  // 33. Schuil in de slipstream
+  reg({
+    id: 'slipstream', title: 'Schuil in de slipstream', cat: 'Behendigheid', tl: 24,
+    vars: r => ({ goal: r.flt(3.8, 5.4), spd: r.flt(1.3, 2.2), sw: r.int(76, 106), wl: r.pick(['Noordenwind', 'Zeewind', 'Bergwind']) }),
+    inst: v => `Sleep je loper ${v.goal}s precies achter de haas in de luwte tegen de ${v.wl}!`,
+    sum: v => `${v.wl} • ${v.goal}s • luwte ${v.sw}px`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 240);
+      const st = mkSt(ar, `Luwte: 0.0 / ${v.goal}s`);
+      let px = w / 2, sec = 0;
+      const mv = e => { e.preventDefault(); px = pos(e).x; };
+      bindTouch(cv, 'pointerdown', mv); bindTouch(cv, 'pointermove', mv);
+      loop(ctrl, (dt, t) => {
+        const hx = w / 2 + Math.sin(t * v.spd) * 140 + Math.cos(t * v.spd * .6) * 40;
+        const ok = Math.abs(px - hx) <= v.sw / 2; if (ok) sec += dt;
+        paper(ctx, w, h, '#e5dfd0');
+        ctx.fillStyle = ok ? 'rgba(52,94,69,.35)' : 'rgba(30,66,102,.22)'; ctx.fillRect(hx - v.sw / 2, 70, v.sw, h - 86);
+        ctx.fillStyle = PAL.indigo; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(hx, 56, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 11px serif'; ctx.textAlign = 'center'; ctx.fillText('HAAS', hx, 60);
+        ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(px, h - 42, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.washi; ctx.fillText('JIJ', px, h - 38);
+        st.textContent = `In de luwte: ${sec.toFixed(1)} / ${v.goal}s`;
+        if (sec >= v.goal) ctrl.win('Energie gespaard!');
+      });
+    }
+  });
+
+  // 34. De Man met de Hamer
+  reg({
+    id: 'man_met_hamer', title: 'De Man met de Hamer', cat: 'Reactie', tl: 26,
+    vars: r => ({ need: r.int(5, 8), spd: r.flt(.9, 1.4), mantra: r.pick(['Ik kan dit!', 'Blijf lopen!', 'Doorzetten!', 'Sterke benen!']), lanes: r.int(3, 4) }),
+    inst: v => `Tik snel op de hamer 🔨 om ${v.need}x te blokkeren ("${v.mantra}")!`,
+    sum: v => `${v.need}x blokkeren • ${v.lanes} vakken • "${v.mantra}"`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Afgeweerd: 0 / ${v.need}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = `repeat(${v.lanes},1fr)`; ar.appendChild(g);
+      let ok = 0, act = Math.floor(Math.random() * v.lanes), tm = v.spd; const btns = [];
+      const rnd = () => btns.forEach((b, i) => { b.className = 'mg-tile' + (i === act ? ' hi' : ''); b.innerHTML = i === act ? '<span style="font-size:28px">🔨</span><span>BLOK!</span>' : '<span style="font-size:18px">☁️</span>'; });
+      for (let i = 0; i < v.lanes; i++) {
+        const b = document.createElement('button'); b.style.minHeight = '95px';
+        b.onclick = () => {
+          if (ctrl.ended) return;
+          if (i === act) { ok++; SFX.taiko(125 + ok * 10); st.textContent = `${v.mantra} (${ok}/${v.need})`; if (ok >= v.need) { ctrl.win('Man met de Hamer verslagen!'); return; } act = (act + 1 + Math.floor(Math.random() * (v.lanes - 1))) % v.lanes; tm = v.spd; rnd(); }
+          else SFX.fail();
+        };
+        btns.push(b); g.appendChild(b);
+      }
+      rnd();
+      loop(ctrl, dt => { tm -= dt; if (tm <= 0) { tm = v.spd; act = Math.floor(Math.random() * v.lanes); rnd(); } });
+    }
+  });
+
+  // 35. Heuvel op sprinten
+  reg({
+    id: 'heuvel_sprint', title: 'Heuvel op sprinten', cat: 'Kracht', tl: 20,
+    vars: r => ({ slp: r.int(8, 14), grav: r.int(11, 18), pow: r.int(8, 11), nm: r.pick(['Fuji-pas', 'Posbank', 'Cauberg', 'Tokaido-helling']) }),
+    inst: v => `Beklim de ${v.nm} (${v.slp}%)! Tik razendsnel op "⛰️ KLIM!" tot de top!`,
+    sum: v => `${v.nm} • ${v.slp}% • klimkracht ${v.pow}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 200);
+      const st = mkSt(ar, 'Hoogte: 0%');
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '⛰️ KLIM OMHOOG!'; ar.appendChild(btn);
+      let alt = 8;
+      btn.onclick = () => { if (!ctrl.ended) { alt = Math.min(100, alt + v.pow); SFX.clack(); if (alt >= 100) ctrl.win(`Top van de ${v.nm} bereikt!`); } };
+      loop(ctrl, (dt, t) => {
+        alt = Math.max(0, alt - v.grav * dt); paper(ctx, w, h);
+        ctx.fillStyle = '#5a7e5c'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w - 46, 36); ctx.lineTo(w, 36); ctx.lineTo(w, h); ctx.closePath(); ctx.fill(); ctx.stroke();
+        Art.torii(ctx, w - 30, 36, .42, '頂');
+        Art.runner(ctx, { x: 28 + (alt / 100) * (w - 80), y: h - 8 - (alt / 100) * (h - 44), sc: .68, gender: ctrl.gender, phase: t * 14, mood: alt > 55 ? 0 : 2 });
+        st.textContent = `${v.nm}: ${Math.round(alt)}%`;
+      });
+    }
+  });
+
+  // 36. Heuvel af remmen
+  reg({
+    id: 'heuvel_af', title: 'Heuvel af remmen', cat: 'Controle', tl: 24,
+    vars: r => ({ dur: r.flt(4.2, 5.8), acc: r.int(22, 32), brk: r.int(16, 24), mx: r.int(72, 82) }),
+    inst: v => `Daal ${v.dur}s veilig af! Tik op "🛑 REM" om onder rood (${v.mx}%) te blijven!`,
+    sum: v => `${v.dur}s • max ${v.mx}% • versnelling ${v.acc}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 175);
+      const st = mkSt(ar, `Afdaling: 0.0 / ${v.dur}s`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-i'; btn.textContent = '🛑 REM BIJ'; ar.appendChild(btn);
+      let spd = 45, ts = 0;
+      btn.onclick = () => { if (!ctrl.ended) { spd = Math.max(12, spd - v.brk); SFX.clack(); } };
+      loop(ctrl, dt => {
+        spd += v.acc * dt; if (spd >= 100) { ctrl.fail('Te hard omlaag — gestruikeld!'); return; }
+        if (spd >= 25 && spd <= v.mx) ts += dt;
+        paper(ctx, w, h);
+        ctx.fillStyle = '#ddd0b4'; ctx.fillRect(26, 66, w - 52, 42);
+        ctx.fillStyle = 'rgba(52,94,69,.4)'; ctx.fillRect(26 + (w - 52) * .25, 66, (w - 52) * ((v.mx - 25) / 100), 42);
+        ctx.fillStyle = 'rgba(199,60,42,.45)'; ctx.fillRect(26 + (w - 52) * (v.mx / 100), 66, (w - 52) * ((100 - v.mx) / 100), 42);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5; ctx.strokeRect(26, 66, w - 52, 42);
+        const x = 26 + (w - 52) * (spd / 100); ctx.fillStyle = PAL.indigo; ctx.fillRect(x - 6, 54, 12, 66); ctx.strokeRect(x - 6, 54, 12, 66);
+        st.textContent = `Afdaling: ${ts.toFixed(1)} / ${v.dur}s`;
+        if (ts >= v.dur) ctrl.win('Knieën gespaard!');
+      });
+    }
+  });
+
+  // 37. Volg de routebordjes
+  reg({
+    id: 'route_pijlen', title: 'Volg de routebordjes', cat: 'Navigatie', tl: 24,
+    vars: r => { const j = r.int(4, 6); return { j, mk: r.pick(['MARATHON 42K', 'HOOFDROUTE', 'NAAR FINISH']), col: r.pick(COLS.slice(0, 4)), dirs: Array.from({ length: j }, () => r.pick(['Links', 'Rechtdoor', 'Rechts'])) }; },
+    inst: v => `Kies op ${v.j} kruispunten direct het bordje "${v.mk}"!`,
+    sum: v => `${v.j} kruispunten • "${v.mk}" • ${v.col.l}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Kruispunt 1 / ${v.j}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(3,1fr)'; ar.appendChild(g);
+      const dec = ['5 KM RUN', 'PARKEER', 'STARTVAK', 'FIETSPAD', 'TERUG'], arr = { Links: '⬅️', Rechtdoor: '⬆️', Rechts: '➡️' };
+      let step = 0;
+      const rnd = () => {
+        g.innerHTML = '';
+        ['Links', 'Rechtdoor', 'Rechts'].forEach((d, idx) => {
+          const ok = d === v.dirs[step], b = document.createElement('button');
+          b.className = 'mg-tile'; b.style.borderTop = `7px solid ${v.col.hex}`;
+          b.innerHTML = `<span style="font-size:22px">${arr[d]}</span><strong style="font-size:12px">${ok ? v.mk : dec[(step * 2 + idx) % dec.length]}</strong>`;
+          b.onclick = () => {
+            if (ctrl.ended) return;
+            if (ok) { step++; SFX.koto(step + 2); if (step >= v.j) ctrl.win('Feilloos genavigeerd!'); else { st.textContent = `Kruispunt ${step + 1}/${v.j}`; rnd(); } }
+            else { b.classList.add('bad'); SFX.fail(); st.textContent = `Zoek "${v.mk}"!`; }
+          };
+          g.appendChild(b);
+        });
+      };
+      rnd();
+    }
+  });
+
+  // 38. Spring over obstakels
+  regJumpGame({ id: 'stoeprand', title: 'Spring over obstakels', kinds: ['stoepranden', 'tramrails', 'houten balken'], puddle: false, winMsg: 'Lenig over elk obstakel!' });
+
+  // 39. Brug open! Kies de omweg
+  reg({
+    id: 'brug_omweg', title: 'Brug open! Kies de omweg', cat: 'Puzzel', tl: 30,
+    vars: r => {
+      const sz = r.pick([4, 5]), sr = r.int(0, sz - 1), er = r.int(0, sz - 1), path = new Set();
+      let rr = sr, cc = 0; path.add(`${rr},${cc}`);
+      while (cc < sz - 1 || rr !== er) {
+        const mv = []; if (cc < sz - 1) mv.push([rr, cc + 1]); if (rr < er) mv.push([rr + 1, cc]); if (rr > er) mv.push([rr - 1, cc]);
+        [rr, cc] = r.pick(mv); path.add(`${rr},${cc}`);
+      }
+      const blk = [];
+      for (let i = 0; i < sz; i++) for (let j = 0; j < sz; j++) if (!path.has(`${i},${j}`) && r.n() < .55) blk.push(`${i},${j}`);
+      return { sz, sr, er, blk };
+    },
+    inst: v => `Tik op aangrenzende vrije vakjes van 🏃 naar de brug ⛩️ (${v.sz}×${v.sz} kaart)!`,
+    sum: v => `${v.sz}×${v.sz} kaart • ${v.blk.length} versperringen`,
+    mount(ar, v, ctrl) {
+      mkSt(ar, 'Tik steeds een naastgelegen vrij vakje aan!');
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.maxWidth = '340px'; g.style.gridTemplateColumns = `repeat(${v.sz},1fr)`; ar.appendChild(g);
+      const bSet = new Set(v.blk), vis = new Set([`${v.sr},0`]); let cr = v.sr, cc = 0;
+      const rnd = () => {
+        g.innerHTML = '';
+        for (let r = 0; r < v.sz; r++) for (let c = 0; c < v.sz; c++) {
+          const k = `${r},${c}`, isB = bSet.has(k), isC = r === cr && c === cc, isE = r === v.er && c === v.sz - 1, adj = Math.abs(r - cr) + Math.abs(c - cc) === 1;
+          const b = document.createElement('button'); b.className = 'mg-tile'; b.style.minHeight = '48px';
+          if (isB) { b.style.background = '#5b6c7a'; b.innerHTML = '🌊'; b.disabled = true; }
+          else if (isC) { b.style.background = PAL.verm; b.innerHTML = '🏃'; }
+          else if (isE) { b.style.background = PAL.pine; b.innerHTML = '⛩️'; }
+          else if (vis.has(k)) { b.style.background = '#dfcfa9'; b.innerHTML = '•'; }
+          else b.innerHTML = adj ? '👣' : '';
+          b.onclick = () => {
+            if (ctrl.ended || isB || !adj) return;
+            cr = r; cc = c; vis.add(k); SFX.clack();
+            if (isE) ctrl.win('Slimme omweg gevonden!'); else rnd();
+          };
+          g.appendChild(b);
+        }
+      };
+      rnd();
+    }
+  });
+
+  // 40. Hond aan de lijn ontwijken
+  reg({
+    id: 'hond_lijn', title: 'Hond aan de lijn ontwijken', cat: 'Timing', tl: 24,
+    vars: r => ({ need: r.int(3, 5), spd: r.flt(1.9, 3.0), brd: r.pick(['Shiba Inu', 'Akita', 'Teckel']), thr: r.flt(.32, .48) }),
+    inst: v => `Tik "🏃 PASSEREN!" precies als de ${v.brd} links staat en het groene pad vrij is (${v.need}x)!`,
+    sum: v => `${v.brd} • ${v.need}x • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 195);
+      const st = mkSt(ar, `Gepasseerd: 0 / ${v.need}`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '🏃 NU PASSEREN!'; ar.appendChild(btn);
+      let ok = 0, dp = 0;
+      btn.onclick = () => {
+        if (ctrl.ended) return;
+        if (dp < -v.thr) { ok++; SFX.koto(ok + 2); st.textContent = `Veilig voorbij! (${ok}/${v.need})`; if (ok >= v.need) ctrl.win('Zonder kleerscheuren voorbij!'); }
+        else { SFX.fail(); st.textContent = 'Wacht tot de hond links staat!'; }
+      };
+      loop(ctrl, (_, t) => {
+        dp = Math.sin(t * v.spd); const safe = dp < -v.thr; paper(ctx, w, h);
+        ctx.fillStyle = safe ? 'rgba(52,94,69,.22)' : 'rgba(199,60,42,.2)'; ctx.fillRect(w * .46, 18, w * .4, h - 36);
+        const dx = 110 + ((dp + 1) / 2) * (w - 175);
+        ctx.strokeStyle = PAL.verm; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(64, h / 2); ctx.lineTo(dx, h / 2); ctx.stroke();
+        ctx.fillStyle = PAL.indigo; ctx.beginPath(); ctx.arc(54, h / 2, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐕', dx, h / 2 + 9);
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 13px serif'; ctx.fillText(safe ? 'PAD VRIJ!' : 'LIJN IN DE WEG!', w * .66, 36);
+      });
+    }
+  });
+
+  // 41. Tegenwind doorbreken
+  reg({
+    id: 'tegenwind', title: 'Tegenwind doorbreken', cat: 'Tactiek', tl: 25,
+    vars: r => ({ goal: r.int(80, 120), gSpd: r.flt(1.4, 2.2), wf: r.int(15, 24), sf: r.int(21, 28) }),
+    inst: v => `Houd vast om te BUKKEN bij RODE windstoten, laat los om te sprinten bij GROEN (${v.goal}m)!`,
+    sum: v => `Doel ${v.goal}m • vlagen ${v.gSpd} • kracht ${v.wf}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 185);
+      const st = mkSt(ar, `Afstand: 0 / ${v.goal}m`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-i'; btn.textContent = '🌬️ Houd vast om te BUKKEN'; ar.appendChild(btn);
+      let cr = false, dist = 0;
+      bindTouch(btn, 'pointerdown', e => { e.preventDefault(); cr = true; });
+      bindWinUp(ctrl, () => { cr = false; });
+      loop(ctrl, (dt, t) => {
+        const gust = Math.sin(t * v.gSpd) > .25;
+        dist = Math.max(0, dist + (gust ? (cr ? 6 : -v.wf) : (cr ? 5 : v.sf)) * dt);
+        paper(ctx, w, h, gust ? '#d9dfe6' : PAL.washi);
+        ctx.fillStyle = gust ? PAL.verm : PAL.pine; ctx.font = 'bold 15px serif'; ctx.textAlign = 'center';
+        ctx.fillText(gust ? '💨 WINDSTOOT — BUKKEN!' : '☀️ WINDSTIL — LAAT LOS!', w / 2, 28);
+        ctx.fillStyle = '#ddd0b4'; ctx.fillRect(26, 118, w - 52, 24);
+        ctx.fillStyle = PAL.indigo; ctx.fillRect(26, 118, (w - 52) * Math.min(1, dist / v.goal), 24);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5; ctx.strokeRect(26, 118, w - 52, 24);
+        Art.runner(ctx, { x: 36 + (w - 72) * Math.min(1, dist / v.goal), y: 112, sc: cr ? .62 : .8, gender: ctrl.gender, phase: t * 11, mood: gust && !cr ? 3 : 0 });
+        st.textContent = `${Math.floor(dist)} / ${v.goal}m`;
+        if (dist >= v.goal) ctrl.win('Tegenwind getrotseerd!');
+      });
+    }
+  });
+
+  // 42. Petje terugpakken
+  reg({
+    id: 'petje_vangen', title: 'Petje terugpakken', cat: 'Reactie', tl: 22,
+    vars: r => ({ col: r.pick(COLS.slice(0, 4)), need: r.int(3, 5), spd: r.int(155, 235), rad: r.int(26, 36) }),
+    inst: v => `Je ${v.col.l.toLowerCase()} pet waait weg! Tik hem ${v.need}x aan in de lucht!`,
+    sum: v => `${v.col.l} pet • ${v.need}x • wind ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 240);
+      const st = mkSt(ar, `Gegrepen: 0 / ${v.need}`);
+      let x = w / 2, y = h / 2, vx = v.spd, vy = v.spd * .6, hits = 0;
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return; const p = pos(e);
+        if (Math.hypot(p.x - x, p.y - y) <= v.rad + 18) {
+          hits++; SFX.koto(hits + 2); vx = -vx * 1.06; vy = (Math.random() - .5) * v.spd * 1.5;
+          st.textContent = `Gegrepen: ${hits}/${v.need}`; if (hits >= v.need) ctrl.win('Petje stevig op!');
+        }
+      });
+      loop(ctrl, (dt, t) => {
+        x += vx * dt; y += vy * dt + Math.sin(t * 7) * 24 * dt;
+        if (x < 34 || x > w - 34) vx = -vx; if (y < 34 || y > h - 34) vy = -vy;
+        x = Math.max(34, Math.min(w - 34, x)); y = Math.max(34, Math.min(h - 34, y));
+        paper(ctx, w, h, '#e8eef2');
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 6) * .25);
+        ctx.fillStyle = v.col.hex; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, v.rad, Math.PI, Math.PI * 2); ctx.lineTo(v.rad + 12, 4); ctx.lineTo(-v.rad, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    }
+  });
+
+  // 43. Slalom om pionnen
+  reg({
+    id: 'pionnen_slalom', title: 'Slalom om pionnen', cat: 'Behendigheid', tl: 25,
+    vars: r => ({ cnt: r.int(5, 7), gw: r.int(115, 148), spd: r.int(148, 205), ss: r.pick([-1, 1]) }),
+    inst: v => `Sleep je loper links/rechts door alle ${v.cnt} poortjes tussen de pionnen!`,
+    sum: v => `${v.cnt} poortjes • breedte ${v.gw}px • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 250);
+      const st = mkSt(ar, `Poortjes: 0 / ${v.cnt}`);
+      let px = w / 2, ok = 0, bad = 0;
+      const gates = Array.from({ length: v.cnt }, (_, i) => ({ cx: w / 2 + (i % 2 ? -v.ss : v.ss) * (75 + Math.random() * 75), y: -36 - i * 160, d: false }));
+      const mv = e => { e.preventDefault(); px = Math.max(24, Math.min(w - 24, pos(e).x)); };
+      bindTouch(cv, 'pointerdown', mv); bindTouch(cv, 'pointermove', mv);
+      loop(ctrl, dt => {
+        paper(ctx, w, h, '#e4d8be');
+        gates.forEach(g => {
+          g.y += v.spd * dt; const lx = g.cx - v.gw / 2, rx = g.cx + v.gw / 2;
+          ctx.fillStyle = g.d ? 'rgba(52,94,69,.28)' : 'rgba(209,150,50,.28)'; ctx.fillRect(lx, g.y - 8, v.gw, 16);
+          [lx, rx].forEach((cx, i) => { ctx.fillStyle = i ? PAL.indigo : PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, g.y - 15); ctx.lineTo(cx - 11, g.y + 9); ctx.lineTo(cx + 11, g.y + 9); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+          if (!g.d && g.y >= h - 44) {
+            g.d = true;
+            if (Math.abs(px - g.cx) <= v.gw / 2) { ok++; SFX.koto(ok + 1); }
+            else { bad++; SFX.fail(); if (bad >= 2) ctrl.fail('Te veel poortjes gemist!'); }
+            st.textContent = `Poortjes: ${ok}/${v.cnt} • Gemist: ${bad}/2`;
+          }
+        });
+        ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(px, h - 42, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (gates.every(g => g.d) && !ctrl.ended) ctrl.win('Razendsnelle slalom!');
+      });
+    }
+  });
+
+  // 44. Loop in de schaduw
+  reg({
+    id: 'schaduwkant', title: 'Loop in de schaduw', cat: 'Tactiek', tl: 24,
+    vars: r => { const s = r.int(5, 7); return { s, pat: Array.from({ length: s }, () => r.pick(['links', 'rechts'])), deg: r.int(27, 33), tree: r.pick(['Dennen', 'Bamboe', 'Esdoorns']) }; },
+    inst: v => `Het is ${v.deg}°C! Tik steeds op de KOELE SCHADUW (${v.tree}) — ${v.s} stroken!`,
+    sum: v => `${v.deg}°C • ${v.s} stroken • ${v.tree}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Schaduw: 0 / ${v.s}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = '1fr 1fr'; ar.appendChild(g);
+      let step = 0;
+      const rnd = () => {
+        g.innerHTML = '';
+        ['links', 'rechts'].forEach(sd => {
+          const ok = sd === v.pat[step], b = document.createElement('button');
+          b.className = 'mg-tile'; b.style.minHeight = '120px';
+          b.style.background = ok ? '#36584b' : '#f2c86b'; b.style.color = ok ? PAL.washi : PAL.sumi;
+          b.innerHTML = `<span style="font-size:28px">${ok ? '🌲' : '☀️'}</span><strong>${ok ? 'SCHADUW' : 'FELLE ZON'}</strong><small>${sd.toUpperCase()}</small>`;
+          b.onclick = () => {
+            if (ctrl.ended) return;
+            if (ok) { step++; SFX.koto(step + 1); if (step >= v.s) ctrl.win('Hoofd koel gehouden!'); else { st.textContent = `Schaduw: ${step}/${v.s}`; rnd(); } }
+            else { SFX.fail(); st.textContent = 'Te heet! Kies de schaduwkant!'; }
+          };
+          g.appendChild(b);
+        });
+      };
+      rnd();
+    }
+  });
+
+  // 45. Kasseien balanceren
+  reg({
+    id: 'kasseien', title: 'Kasseien balanceren', cat: 'Puzzel', tl: 24,
+    vars: r => { const rows = r.int(5, 7), cols = r.int(3, 4); return { rows, cols, safe: Array.from({ length: rows }, () => r.int(0, cols - 1)), nm: r.pick(['Graniet', 'Blauwsteen', 'Rivierkei']) }; },
+    inst: v => `Tik rij voor rij op de VLAKKE ${v.nm.toLowerCase()} (✓ VLAK) — ${v.rows} rijen!`,
+    sum: v => `${v.rows} rijen • ${v.cols} kolommen • ${v.nm}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Rij 1 / ${v.rows}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = `repeat(${v.cols},1fr)`; ar.appendChild(g);
+      let row = 0;
+      const rnd = () => {
+        g.innerHTML = '';
+        for (let c = 0; c < v.cols; c++) {
+          const ok = c === v.safe[row], b = document.createElement('button');
+          b.className = 'mg-tile'; b.style.minHeight = '86px'; b.style.background = ok ? '#d7d0c3' : '#b7a690';
+          b.innerHTML = ok ? '<span style="font-size:22px">🪨</span><strong>✓ VLAK</strong>' : '<span style="font-size:22px">⚠️</span><small>WIEBEL</small>';
+          b.onclick = () => {
+            if (ctrl.ended) return;
+            if (ok) { row++; SFX.clack(); if (row >= v.rows) ctrl.win('Enkels veilig over de kasseien!'); else { st.textContent = `Rij ${row + 1}/${v.rows}`; rnd(); } }
+            else { SFX.fail(); b.classList.add('bad'); st.textContent = 'Wiebelsteen! Kies ✓ VLAK!'; }
+          };
+          g.appendChild(b);
+        }
+      };
+      rnd();
+    }
+  });
+
+  // 46. Fietser ontwijken
+  reg({
+    id: 'fietser_ontwijken', title: 'Fietser ontwijken', cat: 'Reactie', tl: 24,
+    vars: r => ({ cnt: r.int(4, 6), lanes: r.int(3, 4), warn: r.flt(.8, 1.3), kind: r.pick(['Koersfietser', 'Volgfiets', 'Camera-motor']) }),
+    inst: v => `TRING! Een ${v.kind.toLowerCase()} komt eraan! Tik direct op de VEILIGE baan (${v.cnt}x)!`,
+    sum: v => `${v.kind} • ${v.cnt}x • ${v.lanes} banen`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Ontweken: 0 / ${v.cnt}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = `repeat(${v.lanes},1fr)`; ar.appendChild(g);
+      let ok = 0;
+      const rnd = () => {
+        g.innerHTML = ''; const safe = Math.floor(Math.random() * v.lanes); SFX.tick();
+        for (let i = 0; i < v.lanes; i++) {
+          const isS = i === safe, b = document.createElement('button');
+          b.className = 'mg-tile'; b.style.minHeight = '105px'; b.style.background = isS ? '#dceadd' : '#f5d2cd';
+          b.innerHTML = isS ? `<span style="font-size:24px">🏃</span><strong>VEILIG</strong><small>Baan ${i + 1}</small>` : `<span style="font-size:24px">🚲</span><strong>PAS OP!</strong><small>Baan ${i + 1}</small>`;
+          b.onclick = () => {
+            if (ctrl.ended) return;
+            if (isS) { ok++; SFX.koto(ok + 2); if (ok >= v.cnt) ctrl.win('Soepele stap opzij!'); else { st.textContent = `Ontweken: ${ok}/${v.cnt}`; rnd(); } }
+            else ctrl.fail(`Aangereden door de ${v.kind.toLowerCase()}!`);
+          };
+          g.appendChild(b);
+        }
+      };
+      rnd();
+    }
+  });
+
+  // 47. Bereken je tussentijd
+  reg({
+    id: 'tussentijd_rekenen', title: 'Bereken je tussentijd', cat: 'Puzzel', tl: 30,
+    vars: r => {
+      const cnt = r.int(2, 3), qs = [];
+      for (let i = 0; i < cnt; i++) {
+        const tp = r.pick(['rem', 'pace', 'half']);
+        if (tp === 'rem') { const d = r.int(11, 37), a = 42 - d; qs.push({ q: `Je bent bij ${d} km. Hoeveel km nog tot 42 km?`, a: `${a} km`, o: r.shuf([`${a} km`, `${a + 2} km`, `${Math.max(1, a - 2)} km`, `${a + 5} km`]) }); }
+        else if (tp === 'pace') { const p = r.int(4, 7), k = r.int(3, 8), a = p * k; qs.push({ q: `Je loopt ${p} min/km. Hoeveel min voor ${k} km?`, a: `${a} min`, o: r.shuf([`${a} min`, `${a + p} min`, `${a - 2} min`, `${a + 3} min`]) }); }
+        else { const hf = r.int(85, 130), a = hf * 2; qs.push({ q: `Halverwege loop je ${hf} min. Eindtijd bij gelijk tempo?`, a: `${a} min`, o: r.shuf([`${a} min`, `${a + 10} min`, `${a - 10} min`, `${a + 5} min`]) }); }
+      }
+      return { cnt, qs, tag: r.pick(['Splits', 'Tempo-check', 'Finish-schatting']), col: r.pick([PAL.indigo, PAL.pine, PAL.verm]) };
+    },
+    inst: v => `Los ${v.cnt} marathon-rekensommen op (${v.tag})!`,
+    sum: v => `${v.cnt} sommen • ${v.tag}`,
+    mount(ar, v, ctrl) {
+      const qb = document.createElement('div'); qb.style.cssText = 'font-size:15.5px;font-weight:800;text-align:center;padding:10px 12px;border:2.5px solid #1b1a1e;background:#fffaf0;width:100%;max-width:500px'; ar.appendChild(qb);
+      const st = mkSt(ar, `Som 1 / ${v.cnt}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = '1fr 1fr'; ar.appendChild(g);
+      let idx = 0;
+      const rnd = () => {
+        const cur = v.qs[idx]; qb.textContent = cur.q; g.innerHTML = '';
+        cur.o.forEach(opt => {
+          const b = document.createElement('button'); b.className = 'mg-tile'; b.textContent = opt;
+          b.onclick = () => {
+            if (ctrl.ended) return;
+            if (opt === cur.a) { idx++; SFX.koto(idx + 3); if (idx >= v.cnt) ctrl.win('Rekenwonder!'); else { st.textContent = `Som ${idx + 1}/${v.cnt}`; rnd(); } }
+            else { b.classList.add('bad'); SFX.fail(); st.textContent = 'Reken nog even na!'; }
+          };
+          g.appendChild(b);
+        });
+      };
+      rnd();
+    }
+  });
+
+  // 48. Onthoud de verzorgingspost
+  reg({
+    id: 'geheugen_post', title: 'Onthoud de verzorgingspost', cat: 'Geheugen', tl: 28,
+    vars: r => {
+      const pool = [{ id: 'w', ic: '💧', l: 'Water' }, { id: 'b', ic: '🍌', l: 'Banaan' }, { id: 'g', ic: '⚡', l: 'Gel' }, { id: 's', ic: '🧽', l: 'Spons' }, { id: 'o', ic: '🍊', l: 'Sinaas' }];
+      const len = r.int(3, 5);
+      return { pool, len, ms: r.int(480, 660), seq: Array.from({ length: len }, () => r.pick(pool)), km: r.pick([15, 20, 25, 30, 35]) };
+    },
+    inst: v => `Post ${v.km} km! Onthoud de volgorde van ${v.len} items en tik ze daarna precies zo aan!`,
+    sum: v => `Post ${v.km} km • ${v.len} items • ${v.ms}ms`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, 'Kijk goed naar de volgorde...');
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(auto-fit,minmax(82px,1fr))'; ar.appendChild(g);
+      const btns = {}; let play = true, idx = 0;
+      v.pool.forEach(it => {
+        const b = document.createElement('button'); b.className = 'mg-tile';
+        b.innerHTML = `<span style="font-size:24px">${it.ic}</span><small>${it.l}</small>`;
+        b.onclick = () => {
+          if (play || ctrl.ended) return;
+          if (it.id === v.seq[idx].id) {
+            SFX.koto(idx + 2); b.classList.add('good'); setTimeout(() => b.classList.remove('good'), 180);
+            if (++idx >= v.len) ctrl.win('Volledige verzorging binnen!'); else st.textContent = `Goed! ${idx}/${v.len}`;
+          } else ctrl.fail('Verkeerde volgorde!');
+        };
+        btns[it.id] = b; g.appendChild(b);
+      });
+      const ts = [];
+      v.seq.forEach((it, i) => {
+        ts.push(setTimeout(() => { if (ctrl.ended) return; btns[it.id].classList.add('hi'); SFX.koto(i + 1); ts.push(setTimeout(() => btns[it.id].classList.remove('hi'), v.ms * .7)); }, 450 + i * v.ms));
+      });
+      ts.push(setTimeout(() => { play = false; st.textContent = `Jouw beurt! Tik alle ${v.len} items in volgorde!`; }, 500 + v.len * v.ms));
+      ctrl.onClean(() => ts.forEach(clearTimeout));
+    }
+  });
+
+  // 49. Tel de groepslopers
+  reg({
+    id: 'rondjes_tellen', title: 'Tel de groepslopers', cat: 'Focus', tl: 26,
+    vars: r => {
+      const col = r.pick(COLS.slice(0, 4)), cnt = r.int(3, 7), dis = r.int(4, 6), spd = r.int(220, 290), list = [];
+      for (let i = 0; i < cnt; i++) list.push({ col, ok: true });
+      for (let i = 0; i < dis; i++) list.push({ col: r.pick(COLS.slice(0, 4).filter(c => c.id !== col.id)), ok: false });
+      return { col, cnt, dis, spd, list: r.shuf(list) };
+    },
+    inst: v => `Tel hoeveel lopers in een ${v.col.l.toUpperCase()} shirt langs de poort rennen!`,
+    sum: v => `Tel ${v.col.l} • ${v.list.length} lopers`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 500, 180);
+      const st = mkSt(ar, `Tel de lopers in het ${v.col.l.toUpperCase()}!`);
+      const row = document.createElement('div'); row.style.cssText = 'display:none;gap:8px;flex-wrap:wrap;justify-content:center'; ar.appendChild(row);
+      const sp = v.list.map((x, i) => ({ ...x, x: -35 - i * 86 })); let ask = false;
+      loop(ctrl, (dt, t) => {
+        paper(ctx, w, h); Art.torii(ctx, w / 2, h - 18, .8, '数');
+        let done = true;
+        sp.forEach(s => {
+          s.x += v.spd * dt; if (s.x < w + 35) done = false;
+          if (s.x > -28 && s.x < w + 28) Art.runner(ctx, { x: s.x, y: h - 20, sc: .76, gender: 'man', phase: t * 11, mood: 1, col: s.col.hex });
+        });
+        if (done && !ask) {
+          ask = true; st.textContent = `Hoeveel lopers in het ${v.col.l.toUpperCase()} zag je?`; row.style.display = 'flex';
+          Array.from(new Set([v.cnt, Math.max(1, v.cnt - 1), v.cnt + 1, v.cnt + 2])).sort((a, b) => a - b).forEach(n => {
+            const b = document.createElement('button'); b.className = 'uk-btn'; b.textContent = `${n} lopers`;
+            b.onclick = () => { if (!ctrl.ended) { if (n === v.cnt) ctrl.win(`Exact ${n}!`); else ctrl.fail(`Het waren er ${v.cnt}!`); } };
+            row.appendChild(b);
+          });
+        }
+      });
+    }
+  });
+
+  // 50. Vind je pacer-ballon
+  reg({
+    id: 'vind_pacer', title: 'Vind je pacer-ballon', cat: 'Zoeken', tl: 22,
+    vars: r => { const ts = ['2:59', '3:15', '3:30', '3:45', '4:00', '4:15', '4:30', '4:45']; return { tgt: r.pick(ts), cnt: r.int(8, 11), spd: r.int(42, 88), col: r.pick(COLS.slice(0, 4)), ts }; },
+    inst: v => `Zoek en tik op de zwevende pacer-ballon met jouw streeftijd: ${v.tgt}!`,
+    sum: v => `Streeftijd ${v.tgt} • ${v.cnt} ballonnen`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h, pos } = mkCv(ar, 500, 245);
+      const st = mkSt(ar, `Zoek ballon: ${v.tgt}`);
+      const oth = v.ts.filter(x => x !== v.tgt);
+      const bl = Array.from({ length: v.cnt }, (_, i) => ({
+        l: i === 0 ? v.tgt : oth[i % oth.length], ok: i === 0,
+        x: 50 + Math.random() * (w - 100), y: 48 + Math.random() * (h - 96),
+        vx: (Math.random() - .5) * v.spd * 1.7, vy: (Math.random() - .5) * v.spd * 1.3,
+        col: i === 0 ? v.col : COLS[i % 4]
+      }));
+      bindTouch(cv, 'pointerdown', e => {
+        e.preventDefault(); if (ctrl.ended) return; const p = pos(e);
+        for (let i = bl.length - 1; i >= 0; i--) {
+          if (Math.hypot(p.x - bl[i].x, p.y - bl[i].y) <= 32) {
+            if (bl[i].ok) ctrl.win(`Aangesloten bij de ${v.tgt}-pacer!`);
+            else { SFX.fail(); st.textContent = `Dat was ${bl[i].l}! Zoek ${v.tgt}!`; }
+            break;
+          }
+        }
+      });
+      loop(ctrl, dt => {
+        paper(ctx, w, h, '#edf3f6');
+        bl.forEach(b => {
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.x < 32 || b.x > w - 32) b.vx = -b.vx; if (b.y < 32 || b.y > h - 38) b.vy = -b.vy;
+          ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(b.x, b.y + 23); ctx.lineTo(b.x, b.y + 40); ctx.stroke();
+          ctx.fillStyle = b.col.hex; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(b.x, b.y, 23, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = b.col.ink; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.l, b.x, b.y);
+        });
+      });
+    }
+  });
+
+  // 51. Juich met de taiko-band
+  reg({
+    id: 'drumband_ritme', title: 'Juich met de taiko-band', cat: 'Ritme', tl: 26,
+    vars: r => { const d = r.pick([2, 3]), n = r.int(6, 9); return { need: n, spd: r.int(165, 225), drums: d, notes: Array.from({ length: n + 4 }, () => r.int(0, d - 1)) }; },
+    inst: v => `Tik op de juiste taiko-knop zodra het bolletje in de onderste ring valt (${v.need}x raak)!`,
+    sum: v => `${v.drums} taiko's • ${v.need}x • tempo ${v.spd}`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 480, 195);
+      const st = mkSt(ar, `Taiko-hits: 0 / ${v.need}`);
+      const row = document.createElement('div'); row.className = v.drums === 2 ? 'c-row2' : 'c-row3'; row.style.width = '100%'; row.style.maxWidth = '460px'; ar.appendChild(row);
+      const fall = v.notes.map((l, i) => ({ l, y: -28 - i * 108, h: false })), lw = w / v.drums, hy = h - 34;
+      let hits = 0;
+      const lbs = ['🥁 DON', '🥁 KA', '🥁 TSU'];
+      for (let i = 0; i < v.drums; i++) {
+        const b = document.createElement('button'); b.className = 'uk-btn uk-btn-p'; b.textContent = lbs[i];
+        b.onclick = () => {
+          if (ctrl.ended) return; SFX.taiko(105 + i * 26);
+          const m = fall.find(n => !n.h && n.l === i && Math.abs(n.y - hy) < 46);
+          if (m) { m.h = true; hits++; st.textContent = `BOOM! ${hits}/${v.need}`; if (hits >= v.need) ctrl.win('De drumband geeft vleugels!'); }
+        };
+        row.appendChild(b);
+      }
+      loop(ctrl, dt => {
+        paper(ctx, w, h);
+        for (let i = 0; i < v.drums; i++) { ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(i * lw + lw / 2, hy, 23, 0, Math.PI * 2); ctx.stroke(); }
+        fall.forEach(n => {
+          n.y += v.spd * dt; if (n.y > h + 28) n.y = -36;
+          if (!n.h) { ctx.fillStyle = n.l === 0 ? PAL.verm : n.l === 1 ? PAL.indigo : PAL.ochre; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(n.l * lw + lw / 2, n.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        });
+      });
+    }
+  });
+
+  // 52. Wissel van tempo (Fartlek)
+  reg({
+    id: 'fartlek', title: 'Wissel van tempo (Fartlek)', cat: 'Reactie', tl: 24,
+    vars: r => {
+      const acts = [{ k: 's', c: PAL.verm, l: 'SPRINT!', e: '🔥' }, { k: 'j', c: PAL.pine, l: 'JOGGEN', e: '🌿' }, { k: 'd', c: PAL.ochre, l: 'DRIBBEL', e: '⚡' }];
+      const rnd = r.int(5, 8);
+      return { rnd, acts, seq: Array.from({ length: rnd }, () => r.pick(acts)), nm: r.pick(['Edo-Lantaarn', 'Tempo-Vlag', 'Coach-Signaal']) };
+    },
+    inst: v => `Volg het ${v.nm} en tik steeds op het juiste tempo (${v.rnd} wissels)!`,
+    sum: v => `${v.nm} • ${v.rnd} wissels`,
+    mount(ar, v, ctrl) {
+      const lp = document.createElement('div'); lp.style.cssText = 'padding:14px 20px;border:3px solid #1b1a1e;font-size:19px;font-weight:900;width:100%;max-width:320px;text-align:center'; ar.appendChild(lp);
+      const st = mkSt(ar, `Wissel 1 / ${v.rnd}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(3,1fr)'; ar.appendChild(g);
+      let idx = 0;
+      const upd = () => { const c = v.seq[idx]; lp.style.background = c.c; lp.style.color = c.k === 'd' ? PAL.sumi : PAL.washi; lp.textContent = `${c.e} ${c.l}`; };
+      upd();
+      v.acts.forEach(a => {
+        const b = document.createElement('button'); b.className = 'mg-tile'; b.innerHTML = `<span style="font-size:22px">${a.e}</span><span>${a.l}</span>`;
+        b.onclick = () => {
+          if (ctrl.ended) return;
+          if (a.k === v.seq[idx].k) { idx++; SFX.koto(idx + 1); if (idx >= v.rnd) ctrl.win('Sterke fartlek!'); else { st.textContent = `Wissel ${idx + 1}/${v.rnd}`; upd(); } }
+          else { SFX.fail(); st.textContent = 'Verkeerde tempo-knop!'; }
+        };
+        g.appendChild(b);
+      });
+    }
+  });
+
+  // 53. Warme laagjes afgooien
+  reg({
+    id: 'kleding_afgooien', title: 'Warme laagjes afgooien', cat: 'Sorteren', tl: 24,
+    vars: r => {
+      const dr = [{ ic: '🧣', l: 'Sjaal', d: true }, { ic: '🧤', l: 'Handschoen', d: true }, { ic: '🧥', l: 'Jasje', d: true }, { ic: '🧶', l: 'Muts', d: true }, { ic: '👕', l: 'Trui', d: true }];
+      const kp = [{ ic: '⌚', l: 'Horloge', d: false }, { ic: '⚡', l: 'Gel', d: false }, { ic: '💧', l: 'Bidon', d: false }, { ic: '🪪', l: 'Startnr', d: false }];
+      const dc = r.int(3, 5), kc = r.int(3, 4);
+      return { dc, kc, items: r.shuf([...r.shuf(dr).slice(0, dc), ...r.shuf(kp).slice(0, kc)]), bin: r.pick(['Kledingbak 5 km', 'Goede-doelbak', 'Warm-up mand']) };
+    },
+    inst: v => `Tik ALLEEN op de ${v.dc} warme kledingstukken voor de ${v.bin}. Houd je hardloopspullen!`,
+    sum: v => `${v.dc} afgooien • ${v.kc} houden • ${v.bin}`,
+    mount(ar, v, ctrl) {
+      const st = mkSt(ar, `Afgegooid: 0 / ${v.dc}`);
+      const g = document.createElement('div'); g.className = 'mg-grid'; g.style.gridTemplateColumns = 'repeat(auto-fit,minmax(86px,1fr))'; ar.appendChild(g);
+      let got = 0;
+      v.items.forEach(it => {
+        const b = document.createElement('button'); b.className = 'mg-tile';
+        b.innerHTML = `<span style="font-size:24px">${it.ic}</span><small>${it.l}</small>`;
+        b.onclick = () => {
+          if (ctrl.ended || b.disabled) return;
+          if (it.d) { b.disabled = true; b.classList.add('good'); got++; SFX.koto(got + 2); st.textContent = `In de ${v.bin}: ${got}/${v.dc}`; if (got >= v.dc) ctrl.win('Lekker luchtig doorlopen!'); }
+          else { b.classList.add('bad'); SFX.fail(); st.textContent = `Houd je ${it.l.toLowerCase()}!`; }
+        };
+        g.appendChild(b);
+      });
+    }
+  });
+
+  // 54. Eindsprint naar het lint!
+  reg({
+    id: 'eindsprint', title: 'Eindsprint naar het lint!', cat: 'Kracht', tl: 20,
+    vars: r => ({ taps: r.int(16, 25), drag: r.flt(1.5, 2.8), col: r.pick(COLS.slice(0, 4)), m: r.int(80, 120) }),
+    inst: v => `Nog ${v.m}m tot het ${v.col.l.toLowerCase()} lint! Tik razendsnel op "🔥 SPRINT!"`,
+    sum: v => `${v.m}m • ${v.col.l} lint • ${v.taps} passen`,
+    mount(ar, v, ctrl) {
+      const { cv, ctx, w, h } = mkCv(ar, 500, 195);
+      const st = mkSt(ar, `Sprint: 0 / ${v.m}m`);
+      const btn = document.createElement('button'); btn.className = 'uk-btn uk-btn-p'; btn.textContent = '🔥 SPRINT!'; ar.appendChild(btn);
+      let pr = 0;
+      btn.onclick = () => { if (!ctrl.ended) { pr += 100 / v.taps; SFX.taiko(160); if (pr >= 100) ctrl.win('Door het lint gevlogen!'); } };
+      loop(ctrl, (dt, t) => {
+        pr = Math.max(0, pr - v.drag * dt); paper(ctx, w, h, '#faf0d8');
+        Art.torii(ctx, w - 52, h - 28, .78, '完');
+        ctx.strokeStyle = v.col.hex; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(w - 52, h - 64); ctx.lineTo(w - 52, h - 16); ctx.stroke();
+        Art.runner(ctx, { x: 40 + (Math.min(100, pr) / 100) * (w - 94), y: h - 24, sc: .88, gender: ctrl.gender, phase: t * 18, mood: 0 });
+        st.textContent = `${Math.min(v.m, Math.round((pr / 100) * v.m))} / ${v.m}m`;
+      });
+    }
+  });
+
+  // --- Marathon Controller ---
+  const KEY = 'ukiyoe_marathon_lb_v2';
+  const DIFFS = {
+    makkelijk: { l: 'Makkelijk', n: 10 },
+    normaal: { l: 'Normaal', n: 20 },
+    moeilijk: { l: 'Moeilijk', n: 40 }
+  };
+  const S = {
+    scr: 'start', name: '', gender: 'vrouw', diff: 'makkelijk', tab: 'makkelijk',
+    runId: null, q: [], idx: 0, sec: 0, splits: [], won: 0, fail: 0, last: null,
+    ghosts: [], wr: null, savedId: null, mgCtrl: null, mgTm: null, t: 0
+  };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function loadLbs() {
+    try { const p = JSON.parse(Store.get(KEY) || '{}'); return { makkelijk: p.makkelijk || [], normaal: p.normaal || [], moeilijk: p.moeilijk || [] }; }
+    catch (_) { return { makkelijk: [], normaal: [], moeilijk: [] }; }
+  }
+  function saveLbs(l) { Store.set(KEY, JSON.stringify(l)); }
+
+  // --- Shared Google Drive Database Adapter (Google Sheets via Apps Script) ---
+  const CloudDB = (() => {
+    const apiParam = (() => { try { return new URLSearchParams(location.search).get('api') || ''; } catch (_) { return ''; } })();
+    const hasGAS = () => typeof window.google !== 'undefined' && window.google.script && window.google.script.run;
+    const isOnline = () => hasGAS() || !!apiParam;
+
+    function setBadge(txt, ok = true) {
+      const el = $('db-status');
+      if (el) { el.textContent = txt; el.style.color = ok ? 'var(--pine)' : 'var(--indigo)'; }
+    }
+    function applyRemote(data) {
+      if (!data || typeof data !== 'object') return;
+      const clean = {
+        makkelijk: Array.isArray(data.makkelijk) ? data.makkelijk : [],
+        normaal: Array.isArray(data.normaal) ? data.normaal : [],
+        moeilijk: Array.isArray(data.moeilijk) ? data.moeilijk : []
+      };
+      saveLbs(clean);
+      refreshStart();
+      if (S.scr === 'fin') renderLb('fin-lb', S.diff, S.savedId);
+    }
+    function sync() {
+      if (hasGAS()) {
+        setBadge('☁️ Laden...', false);
+        window.google.script.run
+          .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Drive DB live', true); })
+          .withFailureHandler(() => setBadge('💾 Lokaal (offline)', false))
+          .getLeaderboards();
+      } else if (apiParam) {
+        setBadge('☁️ Laden...', false);
+        fetch(apiParam + (apiParam.includes('?') ? '&' : '?') + 'api=1')
+          .then(r => r.json())
+          .then(res => { applyRemote(res); setBadge('☁️ Drive DB live', true); })
+          .catch(() => setBadge('💾 Lokaal (offline)', false));
+      } else {
+        setBadge('💾 Lokaal', false);
+      }
+    }
+    function saveRun(diff, entry) {
+      if (hasGAS()) {
+        setBadge('☁️ Opslaan...', false);
+        window.google.script.run
+          .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Opgeslagen in Drive!', true); })
+          .withFailureHandler(() => setBadge('⚠️ Alleen lokaal', false))
+          .saveRun(diff, entry);
+      } else if (apiParam) {
+        setBadge('☁️ Opslaan...', false);
+        fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'save', diff, entry }) })
+          .then(r => r.json())
+          .then(res => { applyRemote(res); setBadge('☁️ Opgeslagen in Drive!', true); })
+          .catch(() => setBadge('⚠️ Alleen lokaal', false));
+      }
+    }
+    function renameRun(diff, id, name) {
+      if (hasGAS()) {
+        window.google.script.run
+          .withSuccessHandler(res => { applyRemote(res); setBadge('☁️ Naam bijgewerkt', true); })
+          .renameRun(diff, id, name);
+      } else if (apiParam) {
+        fetch(apiParam, { method: 'POST', body: JSON.stringify({ action: 'rename', diff, id, name }) })
+          .then(r => r.json()).then(applyRemote).catch(() => {});
+      }
+    }
+    return { sync, saveRun, renameRun, isOnline };
+  })();
+
+  function getSorted(d) { return (loadLbs()[d] || []).slice().sort((a, b) => a.sec - b.sec); }
+  function fmtT(sec) {
+    const tt = Math.round(Math.max(0, sec) * 10), m = Math.floor(tt / 600), r = tt - m * 600;
+    return `${String(m).padStart(2, '0')}:${String(Math.floor(r / 10)).padStart(2, '0')}.${r % 10}`;
+  }
+  function ghostProg(e, clk) {
+    const sp = e.splits || [], n = sp.length || DIFFS[S.diff].n;
+    if (clk <= 0) return 0; if (clk >= e.sec) return 1;
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const cur = sp[i] !== undefined ? sp[i] : ((i + 1) / n) * e.sec;
+      if (clk <= cur) return Math.min(1, (i + (clk - prev) / Math.max(.01, cur - prev)) / n);
+      prev = cur;
+    }
+    return 1;
+  }
+  function moodLvl() {
+    if (S.idx === 0) return 0;
+    const n = S.q.length || 10, pr = S.idx / n;
+    if (S.wr) {
+      const ws = S.wr.splits && S.wr.splits[S.idx - 1] !== undefined ? S.wr.splits[S.idx - 1] : S.wr.sec * pr;
+      const df = S.sec - ws, rt = df / Math.max(8, ws);
+      const ah = S.ghosts.filter(g => ghostProg(g, S.sec) > pr + .002).length;
+      const rp = S.ghosts.length ? ah / S.ghosts.length : 0;
+      if (df <= 1.5 || rp <= .1) return 0;
+      if (rt <= .14 && rp <= .4) return 1;
+      if (rt <= .34 && rp <= .75) return 2;
+      return 3;
+    }
+    const avg = S.sec / S.idx, fr = S.fail / S.idx;
+    if (fr === 0 && avg <= 11) return 0;
+    if (fr <= .15 && avg <= 16) return 1;
+    if (fr <= .35 && avg <= 24) return 2;
+    return 3;
+  }
+  function rankNow() {
+    if (!S.ghosts.length) return { r: 1, t: 1 };
+    if (S.idx === 0) return { r: 1, t: S.ghosts.length + 1 };
+    const pr = S.idx / (S.q.length || 10);
+    let ah = 0; S.ghosts.forEach(g => { if (ghostProg(g, S.sec) > pr + .0005) ah++; });
+    return { r: ah + 1, t: S.ghosts.length + 1 };
+  }
+  function show(s) {
+    S.scr = s;
+    ['start', 'track', 'mg', 'fin'].forEach(x => $('scr-' + x).classList.toggle('active', x === s));
+    window.scrollTo(0, 0);
+  }
+  function renderLb(id, diff, hi = null) {
+    const el = $(id), list = getSorted(diff);
+    if (!list.length) {
+      el.innerHTML = `<div class="lb-empty">Nog geen uitslagen op <strong>${DIFFS[diff].l}</strong>.<br>Bij je eerste poging loop je helemaal alleen — zet het eerste Wereldrecord!</div>`;
+      return;
+    }
+    el.innerHTML = `<table class="lb-tbl"><thead><tr><th>Pos</th><th>Loper</th><th>Tijd</th><th>Ok</th></tr></thead><tbody>` +
+      list.slice(0, 30).map((e, i) => `<tr class="${i === 0 ? 'wr' : ''} ${hi === e.id ? 'cur' : ''}"><td>${i === 0 ? '🏆 WR' : '#' + (i + 1)}</td><td>${e.gender === 'man' ? '🏃‍♂️' : '🏃‍♀️'} ${esc(e.name)}${i < 25 ? ' 👻' : ''}</td><td style="font-family:monospace;font-weight:800">${fmtT(e.sec)}</td><td>${e.won}/${e.won + e.fail}</td></tr>`).join('') +
+      `</tbody></table>`;
+  }
+  function refreshStart() {
+    const list = getSorted(S.diff), gc = Math.min(25, list.length);
+    $('pack-info').innerHTML = gc === 0
+      ? `<strong>Eerste poging (${DIFFS[S.diff].l}):</strong> Je start helemaal alleen en zet het eerste Wereldrecord!`
+      : `<strong>WR (${DIFFS[S.diff].l}):</strong> ${fmtT(list[0].sec)} (${esc(list[0].name)}) • <strong>${gc}</strong> tegenstander${gc === 1 ? '' : 's'} (max 25).`;
+    renderLb('start-lb', S.tab);
+    document.querySelectorAll('#start-tabs .lb-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
+  }
+  function startRace() {
+    S.name = ($('name-in').value || '').trim() || (S.gender === 'man' ? 'Koji' : 'Hana');
+    Store.set('ukiyoe_name', S.name);
+    const rng = makeRng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
+    S.runId = `r_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+    S.q = rng.shuf(GAMES).slice(0, DIFFS[S.diff].n).map(def => ({ def, v: def.vars(makeRng(rng.int(1, 0x7fffffff))) }));
+    S.idx = 0; S.sec = 0; S.splits = []; S.won = 0; S.fail = 0; S.last = null; S.savedId = null;
+    const ex = getSorted(S.diff);
+    S.wr = ex[0] || null;
+    S.ghosts = ex.slice(0, 25).map((e, i) => ({ ...e, isWR: i === 0 }));
+    SFX.taiko(105);
+    showTrack();
+  }
+  function showTrack() {
+    show('track');
+    const tot = S.q.length, done = S.idx, pr = done / tot, m = moodLvl(), mm = MOODS[m], rk = rankNow();
+    $('h-time').textContent = fmtT(S.sec);
+    $('h-stage').textContent = `${done} / ${tot}`;
+    $('h-km').textContent = `${(pr * 42.2).toFixed(1)} / 42.2 km`;
+    $('h-rank').textContent = `${rk.r}e van ${rk.t}`;
+    $('h-rsub').textContent = S.ghosts.length ? `${S.ghosts.length} tegenstander${S.ghosts.length === 1 ? '' : 's'}` : 'Solo-run';
+    const wrEl = $('h-wr'), wsEl = $('h-wrsub');
+    if (!S.wr) { wrEl.textContent = 'Geen WR'; wrEl.className = 'hud-v st-solo'; wsEl.textContent = 'Jij zet het record!'; }
+    else if (done === 0) { wrEl.textContent = fmtT(S.wr.sec); wrEl.className = 'hud-v st-solo'; wsEl.textContent = `WR: ${S.wr.name}`; }
+    else {
+      const sp = S.wr.splits && S.wr.splits[done - 1] !== undefined ? S.wr.splits[done - 1] : S.wr.sec * pr;
+      const d = S.sec - sp;
+      wrEl.textContent = (d <= 0 ? '-' : '+') + Math.abs(d).toFixed(1) + 's';
+      wrEl.className = 'hud-v ' + (d <= 0 ? 'st-ok' : 'st-bad');
+      wsEl.textContent = d <= 0 ? 'Voor op WR!' : 'Achter op WR';
+    }
+    $('p-fill').style.width = pr * 100 + '%';
+    $('mood-pill').textContent = `${['☀️', '🌤️', '🌬️', '⛈️'][m]} ${mm.label} — ${mm.wx}`;
+    if (done === 0) {
+      $('track-msg').textContent = S.ghosts.length === 0
+        ? `Welkom aan de startlijn, ${S.name}! Je loopt alleen — zet een sterke eerste tijd!`
+        : S.ghosts.length === 1
+          ? `Welkom aan de startlijn, ${S.name}! Je start vooraan naast de huidige recordhouder!`
+          : `Welkom aan de startlijn, ${S.name}! Je start vooraan naast de ${S.ghosts.length} beste recordhouders!`;
+      $('btn-next').textContent = 'Start Etappe 1 →';
+    } else {
+      const lr = S.last;
+      $('track-msg').textContent = (lr.won ? `✓ "${lr.t}" in ${lr.s.toFixed(1)}s! ` : `✗ "${lr.t}" mislukt (+15.0s straf). `) + mm.q;
+      $('btn-next').textContent = `Volgende (${done + 1}/${tot}) →`;
+    }
+  }
+  function launchMg() {
+    if (S.idx >= S.q.length) { finishRace(); return; }
+    const { def, v } = S.q[S.idx];
+    show('mg');
+    $('mg-num').textContent = `Etappe ${S.idx + 1} / ${S.q.length}`;
+    $('mg-title').textContent = def.title;
+    $('mg-inst').textContent = def.inst(v);
+    $('mg-vars').textContent = 'Variatie: ' + def.sum(v);
+    const ar = $('mg-arena'); ar.innerHTML = '';
+    const lim = Math.min(60, def.tl || 25), startT = performance.now(), clns = [];
+    const ctrl = {
+      ended: false, gender: S.gender, onClean: fn => clns.push(fn),
+      win: note => endMg(true, note || 'Voltooid!'),
+      fail: rsn => endMg(false, rsn || 'Niet gelukt!')
+    };
+    S.mgCtrl = ctrl;
+    function endMg(won, note) {
+      if (ctrl.ended) return; ctrl.ended = true; clearInterval(S.mgTm);
+      while (clns.length) { try { clns.pop()(); } catch (_) {} }
+      const el = Math.min(lim, (performance.now() - startT) / 1000), pen = won ? 0 : 15;
+      S.sec += el + pen; S.splits.push(Number(S.sec.toFixed(2)));
+      if (won) { S.won++; SFX.ok(); } else { S.fail++; SFX.fail(); }
+      S.last = { won, s: el, t: def.title }; S.idx++;
+      const ov = document.createElement('div'); ov.className = 'mg-res';
+      ov.innerHTML = `<div class="mg-rcard"><div class="stamp ${won ? 'ok' : ''}">${won ? 'VOLTOOID!' : 'STRAFTIJD!'}</div><div style="font-size:15px;font-weight:800;margin-bottom:5px">${esc(note)}</div><div style="font-family:monospace;font-size:14.5px;margin-bottom:12px">${won ? `Tijd: +${el.toFixed(1)}s` : `${el.toFixed(1)}s + 15.0s = +${(el + 15).toFixed(1)}s`}</div><button id="btn-cont" class="uk-btn uk-btn-p" type="button">${S.idx >= S.q.length ? 'Naar de Finish! 🏁' : 'Terug naar parcours →'}</button></div>`;
+      ar.appendChild(ov);
+      $('btn-cont').onclick = () => S.idx >= S.q.length ? finishRace() : showTrack();
+    }
+    try { def.mount(ar, v, ctrl); } catch (e) { console.error(e); ctrl.win('Doorlopen'); return; }
+    const tmEl = $('mg-timer'); tmEl.classList.remove('urg'); tmEl.textContent = lim.toFixed(1) + 's';
+    S.mgTm = setInterval(() => {
+      if (ctrl.ended) return;
+      const rem = Math.max(0, lim - (performance.now() - startT) / 1000);
+      tmEl.textContent = rem.toFixed(1) + 's'; tmEl.classList.toggle('urg', rem <= 5);
+      if (rem <= 0) endMg(false, 'Tijd is om!');
+    }, 90);
+    $('btn-skip').onclick = () => { if (!ctrl.ended) endMg(false, 'Overgeslagen'); };
+  }
+  function finishRace() {
+    show('fin'); SFX.fanfare();
+    const prev = S.wr ? S.wr.sec : null, isWR = prev === null || S.sec < prev;
+    const entry = { id: S.runId, name: S.name, gender: S.gender, sec: Number(S.sec.toFixed(2)), splits: S.splits.slice(), won: S.won, fail: S.fail, date: new Date().toLocaleDateString('nl-NL') };
+    S.savedId = entry.id;
+    const lbs = loadLbs(); lbs[S.diff].push(entry); lbs[S.diff].sort((a, b) => a.sec - b.sec);
+    if (lbs[S.diff].length > 100) lbs[S.diff] = lbs[S.diff].slice(0, 100);
+    saveLbs(lbs);
+    CloudDB.saveRun(S.diff, entry);
+    $('fin-diff').textContent = `${DIFFS[S.diff].l} (${S.q.length} spellen)`;
+    $('fin-title').textContent = isWR ? '🏆 NIEUW WERELDRECORD!' : '🏁 MARATHON VOLTOOID!';
+    $('fin-time').textContent = fmtT(S.sec);
+    $('fin-chips').innerHTML = `<span class="chip">Gehaald: ${S.won}/${S.q.length}</span><span class="chip">Mislukt: ${S.fail}</span><span class="chip">${S.gender === 'man' ? 'Man' : 'Vrouw'}</span>`;
+    $('fin-name').value = S.name;
+    renderLb('fin-lb', S.diff, S.savedId);
+    refreshStart();
+  }
+
+  // Expose minimal verification hook for automated checks
+  window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng };
+
+  function init() {
+    const sn = Store.get('ukiyoe_name'); if (sn) $('name-in').value = sn;
+    document.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => {
+      S.gender = c.dataset.gender; SFX.clack();
+      document.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('sel', x === c));
+    });
+    document.querySelectorAll('[data-diff]').forEach(c => c.onclick = () => {
+      S.diff = c.dataset.diff; S.tab = S.diff; SFX.clack();
+      document.querySelectorAll('[data-diff]').forEach(x => x.classList.toggle('sel', x === c));
+      refreshStart();
+    });
+    document.querySelectorAll('#start-tabs .lb-tab').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; SFX.clack(); refreshStart(); });
+    $('btn-start').onclick = startRace;
+    $('btn-next').onclick = launchMg;
+    $('btn-abort').onclick = () => { if (S.mgCtrl) { clearInterval(S.mgTm); S.mgCtrl.ended = true; } show('start'); refreshStart(); };
+    $('btn-savename').onclick = () => {
+      const nm = ($('fin-name').value || '').trim(); if (!nm || !S.savedId) return;
+      S.name = nm; $('name-in').value = nm; Store.set('ukiyoe_name', nm);
+      const lbs = loadLbs(), f = (lbs[S.diff] || []).find(e => e.id === S.savedId);
+      if (f) { f.name = nm; saveLbs(lbs); }
+      CloudDB.renameRun(S.diff, S.savedId, nm);
+      renderLb('fin-lb', S.diff, S.savedId); SFX.koto(5);
+    };
+    $('btn-sync').onclick = () => { SFX.clack(); CloudDB.sync(); };
+    $('btn-again').onclick = startRace;
+    $('btn-menu').onclick = () => { show('start'); refreshStart(); };
+    $('btn-mute').onclick = () => { $('btn-mute').textContent = SFX.toggle() ? '🔇 Stil' : '🔊 Geluid'; };
+    $('btn-cat').onclick = () => { $('cat-modal').classList.add('open'); SFX.clack(); };
+    $('btn-cat-close').onclick = () => $('cat-modal').classList.remove('open');
+    $('cat-modal').onclick = e => { if (e.target === $('cat-modal')) $('cat-modal').classList.remove('open'); };
+
+    $('cat-cnt').textContent = String(GAMES.length);
+    $('cat-grid').innerHTML = GAMES.map((g, i) => `<div class="cat-it"><strong>${i + 1}. ${esc(g.title)}</strong><div>${esc(g.cat)} • max ${g.tl}s • ${Object.keys(g.vars(makeRng(900 + i * 31))).length} var.</div></div>`).join('');
+    refreshStart();
+    CloudDB.sync();
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now; S.t += dt;
+      if (S.scr === 'start') {
+        Art.scene($('heroCanvas'), { progress: (S.t * .012) % 1, mood: 0, gender: S.gender, name: ($('name-in').value || '').trim() || 'Jij', ghosts: getSorted(S.diff).slice(0, 6).map((g, i) => ({ ...g, isWR: i === 0, progress: ((S.t * .012) % 1) - .06 - i * .03 })), t: S.t });
+        Art.preview($('prev-man'), 'man', S.t * 6);
+        Art.preview($('prev-vrouw'), 'vrouw', S.t * 6 + 1);
+      } else if (S.scr === 'track') {
+        Art.scene($('trackCanvas'), { progress: S.idx / (S.q.length || 10), mood: moodLvl(), gender: S.gender, name: S.name, ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })), t: S.t, isStart: S.idx === 0, isFin: S.idx >= S.q.length });
+      } else if (S.scr === 'fin') {
+        Art.scene($('finCanvas'), { progress: 1, mood: 0, gender: S.gender, name: S.name, ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })), t: S.t, isFin: true });
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
