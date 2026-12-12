@@ -12,7 +12,17 @@
   --ochre:#d19632;--ochre-l:#ebbf65;--pine:#345e45;--pine-l:#568567;
   --sakura:#e9a3ab;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;
+  touch-action:manipulation;
+}
+input[type="text"],textarea{
+  user-select:text !important;-webkit-user-select:text !important;
+  -webkit-touch-callout:default !important;
+}
 html,body{
   margin:0;padding:0;width:100%;height:100dvh;max-height:100dvh;
   background:var(--washi);color:var(--sumi);
@@ -156,10 +166,49 @@ body::before{
 .mg-timer{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;font-weight:900;padding:2px 7px;background:var(--washi);color:var(--sumi);border:2px solid var(--sumi);min-width:58px;text-align:center;}
 .mg-timer.urg{background:var(--verm);color:var(--washi);}
 .mg-inst{
-  padding:6px 10px;background:#ede0c5;border-bottom:2px solid var(--sumi);flex-shrink:0;
-  font-size:12.5px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;gap:2px;
+  padding:8px 10px;background:#fff8e6;border-bottom:2.5px solid var(--sumi);
+  border-left:6px solid var(--verm);flex-shrink:0;
+  font-size:13.5px;font-weight:800;line-height:1.3;color:var(--sumi);
+  display:flex;flex-direction:column;gap:3px;
 }
-.mg-vars{font-size:10.5px;color:var(--indigo);font-weight:700;}
+.inst-row{display:flex;align-items:flex-start;gap:6px;}
+.inst-tag{
+  display:inline-block;padding:1px 6px;background:var(--verm);color:var(--washi);
+  font-size:10px;font-weight:900;letter-spacing:.05em;border-radius:2px;flex-shrink:0;margin-top:1px;
+}
+.mg-vars{font-size:11px;color:var(--indigo);font-weight:700;}
+.mg-prep{
+  position:absolute;inset:0;background:rgba(27,26,30,.82);
+  display:flex;align-items:center;justify-content:center;z-index:25;padding:12px;
+}
+.prep-card{
+  background:linear-gradient(180deg,#fffaf0,var(--washi));border:3px solid var(--sumi);
+  box-shadow:6px 6px 0 var(--sumi);padding:16px 16px 14px;text-align:center;
+  max-width:360px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.prep-cat{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 9px;background:var(--indigo);
+  color:var(--washi);border:1.5px solid var(--sumi);font-size:11px;font-weight:800;letter-spacing:.04em;
+}
+.prep-title{margin:0;font-size:20px;font-weight:900;color:var(--sumi);line-height:1.15;}
+.prep-inst{
+  width:100%;padding:10px 12px;background:#fffdf6;border:2.5px solid var(--verm);
+  box-shadow:3px 3px 0 rgba(199,60,42,.22);font-size:15px;font-weight:800;
+  line-height:1.35;color:var(--sumi);text-align:center;
+}
+.prep-num{
+  width:64px;height:64px;border-radius:50%;background:var(--verm);color:var(--washi);
+  border:3px solid var(--sumi);box-shadow:3px 3px 0 var(--sumi);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:34px;font-weight:900;
+  animation:prepPop .35s ease;
+}
+@keyframes prepPop{0%{transform:scale(.72);}65%{transform:scale(1.1);}100%{transform:scale(1);}}
+.prep-bar{width:100%;height:8px;background:var(--washi-d);border:1.5px solid var(--sumi);overflow:hidden;}
+.prep-bfill{height:100%;background:var(--verm);transition:width .08s linear;}
+.help-list{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.4;}
+.help-item{background:#fffaf0;border:2px solid var(--sumi);border-left:5px solid var(--indigo);padding:8px 10px;}
+.help-item strong{display:block;color:var(--indigo);margin-bottom:2px;font-size:13.5px;}
 .mg-arena{
   position:relative;flex:1;min-height:0;padding:8px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:7px;
@@ -228,6 +277,7 @@ body::before{
       </div>
     </div>
     <div class="top-btns">
+      <button id="btn-help" class="uk-btn uk-btn-sm" type="button">❓ Uitleg</button>
       <button id="btn-cat" class="uk-btn uk-btn-sm" type="button">📜 54</button>
       <button id="btn-mute" class="uk-btn uk-btn-sm" type="button">🔊</button>
     </div>
@@ -334,7 +384,7 @@ body::before{
         </div>
       </div>
       <div class="mg-inst">
-        <span id="mg-inst">Voltooi zo snel mogelijk!</span>
+        <div class="inst-row"><span class="inst-tag">OPDRACHT</span><span id="mg-inst">Voltooi zo snel mogelijk!</span></div>
         <span id="mg-vars" class="mg-vars"></span>
       </div>
       <div id="mg-arena" class="mg-arena"></div>
@@ -367,6 +417,37 @@ body::before{
       <div id="fin-lb" class="lb-wrap"></div>
     </div>
   </section>
+</div>
+
+<!-- HELP / UITLEG MODAL -->
+<div id="help-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="mg-head">
+      <h3 style="margin:0;font-size:15px">❓ Zo werkt Tōkaidō Marathon</h3>
+      <button id="btn-help-close" class="uk-btn uk-btn-sm" type="button">Sluiten ✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-list">
+        <div class="help-item">
+          <strong>🏁 Doel van het spel</strong>
+          Loop zo snel mogelijk de 42,2 km marathon door <b>10</b> (Makkelijk), <b>20</b> (Normaal) of <b>40</b> (Moeilijk) willekeurige hardloop-minigames uit een pool van 54 spellen te voltooien.
+        </div>
+        <div class="help-item">
+          <strong>⏱️ 3s Leestijd &amp; Tijdscore</strong>
+          Voor elk spel krijg je <b>3 seconden afteltijd</b> om rustig de opdracht te lezen — de marathonklok loopt pas bij <b>START</b>! Hoe sneller je een spel haalt, hoe sneller je eindtijd. Mislukt of tijd om (max 60s)? Dan krijg je <b>+15s straftijd</b>.
+        </div>
+        <div class="help-item">
+          <strong>🎲 Altijd uniek</strong>
+          Elke minigame past minstens 4 variabelen aan (kleur, snelheid, aantal, richting, wind). Zelfs na 1000 pogingen is elke marathon anders.
+        </div>
+        <div class="help-item">
+          <strong>🏆 Wereldrecord, 25 Tegenstanders &amp; Weer</strong>
+          De beste 25 spelers uit het gedeelde klassement lopen live als tegenstanders met je mee! Lig je voorop? Dan schijnt de zon met kersenbloesem en lacht je loper. Val je terug? Dan slaat het weer om in wind en een Hiroshige-stortbui.
+        </div>
+      </div>
+      <button id="btn-help-ok" class="uk-btn uk-btn-p" type="button" style="width:100%;margin-top:10px">Begrepen, gaan! 🏃</button>
+    </div>
+  </div>
 </div>
 
 <!-- CATALOG MODAL -->
@@ -2839,23 +2920,34 @@ body::before{
   function launchMg() {
     if (S.idx >= S.q.length) { finishRace(); return; }
     const { def, v } = S.q[S.idx];
+    const instText = def.inst(v);
     show('mg');
     $('mg-num').textContent = `${S.idx + 1}/${S.q.length}`;
     $('mg-title').textContent = def.title;
-    $('mg-inst').textContent = def.inst(v);
+    $('mg-inst').textContent = instText;
     $('mg-vars').textContent = 'Variatie: ' + def.sum(v);
     const ar = $('mg-arena'); ar.innerHTML = '';
-    const lim = Math.min(60, def.tl || 25), startT = performance.now(), clns = [];
+    const lim = Math.min(60, def.tl || 25), clns = [];
+    let startT = 0, prepTm = null, started = false;
     const ctrl = {
       ended: false, gender: S.gender, onClean: fn => clns.push(fn),
       win: note => endMg(true, note || 'Voltooid!'),
       fail: rsn => endMg(false, rsn || 'Niet gelukt!')
     };
     S.mgCtrl = ctrl;
+
+    function clearPrep() {
+      if (prepTm) { clearInterval(prepTm); prepTm = null; }
+    }
+    ctrl.onClean(clearPrep);
+
     function endMg(won, note) {
-      if (ctrl.ended) return; ctrl.ended = true; clearInterval(S.mgTm);
+      if (ctrl.ended) return; ctrl.ended = true;
+      clearPrep();
+      clearInterval(S.mgTm);
       while (clns.length) { try { clns.pop()(); } catch (_) {} }
-      const el = Math.min(lim, (performance.now() - startT) / 1000), pen = won ? 0 : 15;
+      const el = started ? Math.min(lim, (performance.now() - startT) / 1000) : 0;
+      const pen = won ? 0 : 15;
       S.sec += el + pen; S.splits.push(Number(S.sec.toFixed(2)));
       if (won) { S.won++; SFX.ok(); } else { S.fail++; SFX.fail(); }
       S.last = { won, s: el, t: def.title }; S.idx++;
@@ -2864,14 +2956,67 @@ body::before{
       ar.appendChild(ov);
       $('btn-cont').onclick = () => S.idx >= S.q.length ? finishRace() : showTrack();
     }
-    try { def.mount(ar, v, ctrl); } catch (e) { console.error(e); ctrl.win('Doorlopen'); return; }
-    const tmEl = $('mg-timer'); tmEl.classList.remove('urg'); tmEl.textContent = lim.toFixed(1) + 's';
-    S.mgTm = setInterval(() => {
-      if (ctrl.ended) return;
-      const rem = Math.max(0, lim - (performance.now() - startT) / 1000);
-      tmEl.textContent = rem.toFixed(1) + 's'; tmEl.classList.toggle('urg', rem <= 5);
-      if (rem <= 0) endMg(false, 'Tijd is om!');
-    }, 90);
+
+    const tmEl = $('mg-timer');
+    tmEl.classList.remove('urg');
+    tmEl.textContent = '3s...';
+
+    function beginActiveGame() {
+      if (started || ctrl.ended) return;
+      started = true;
+      clearPrep();
+      ar.innerHTML = '';
+      SFX.taiko(145);
+      startT = performance.now();
+      try { def.mount(ar, v, ctrl); } catch (e) { console.error(e); ctrl.win('Doorlopen'); return; }
+      tmEl.textContent = lim.toFixed(1) + 's';
+      S.mgTm = setInterval(() => {
+        if (ctrl.ended) return;
+        const rem = Math.max(0, lim - (performance.now() - startT) / 1000);
+        tmEl.textContent = rem.toFixed(1) + 's'; tmEl.classList.toggle('urg', rem <= 5);
+        if (rem <= 0) endMg(false, 'Tijd is om!');
+      }, 90);
+    }
+
+    // 3-second reading & preparation countdown overlay (clock does NOT tick yet!)
+    const prepDur = 3000;
+    const prepStart = performance.now();
+    const prepEl = document.createElement('div');
+    prepEl.className = 'mg-prep';
+    prepEl.innerHTML = `<div class="prep-card">
+      <div class="prep-cat">Etappe ${S.idx + 1}/${S.q.length} • ${esc(def.cat)}</div>
+      <h3 class="prep-title">${esc(def.title)}</h3>
+      <div class="prep-inst">🎯 ${esc(instText)}</div>
+      <div id="prep-num" class="prep-num">3</div>
+      <div class="prep-bar"><div id="prep-bfill" class="prep-bfill" style="width:100%"></div></div>
+      <button id="btn-prep-go" class="uk-btn uk-btn-g uk-btn-sm" type="button" style="width:100%;min-height:38px">Direct starten →</button>
+    </div>`;
+    ar.appendChild(prepEl);
+    SFX.tick();
+
+    let lastSec = 3;
+    $('btn-prep-go').onclick = beginActiveGame;
+    prepTm = setInterval(() => {
+      if (ctrl.ended || started) { clearPrep(); return; }
+      const remMs = Math.max(0, prepDur - (performance.now() - prepStart));
+      const sec = Math.ceil(remMs / 1000);
+      const fill = $('prep-bfill');
+      if (fill) fill.style.width = ((remMs / prepDur) * 100) + '%';
+      if (sec !== lastSec && sec >= 1) {
+        lastSec = sec;
+        const numEl = $('prep-num');
+        if (numEl) {
+          numEl.textContent = String(sec);
+          numEl.style.animation = 'none';
+          void numEl.offsetWidth;
+          numEl.style.animation = 'prepPop .35s ease';
+        }
+        tmEl.textContent = sec + 's...';
+        SFX.tick();
+      }
+      if (remMs <= 0) beginActiveGame();
+    }, 50);
+
     $('btn-skip').onclick = () => { if (!ctrl.ended) endMg(false, 'Overgeslagen'); };
   }
   function finishRace() {
@@ -2896,6 +3041,36 @@ body::before{
   window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng, CloudDB };
 
   function init() {
+    // Global iOS anti-selection, anti-pinch-zoom, and tap-safe anti-double-tap-zoom guards
+    const isInput = el => {
+      if (!el) return false;
+      const t = el.tagName;
+      return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT';
+    };
+    document.addEventListener('selectstart', e => { if (!isInput(e.target)) e.preventDefault(); });
+    document.addEventListener('contextmenu', e => { if (!isInput(e.target)) e.preventDefault(); });
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    document.addEventListener('dblclick', e => { if (!isInput(e.target)) e.preventDefault(); }, { passive: false });
+    let lastTapTime = 0, tapStartX = 0, tapStartY = 0;
+    document.addEventListener('touchstart', e => {
+      if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+      if (e.touches && e.touches[0]) { tapStartX = e.touches[0].clientX; tapStartY = e.touches[0].clientY; }
+    }, { passive: false });
+    document.addEventListener('touchend', e => {
+      if (isInput(e.target)) return;
+      const pt = e.changedTouches && e.changedTouches[0];
+      const moved = pt ? Math.hypot(pt.clientX - tapStartX, pt.clientY - tapStartY) : 99;
+      if (moved > 12) return; // Allow smooth scrolling inside leaderboard/modals
+      const now = Date.now();
+      if (now - lastTapTime <= 320) {
+        e.preventDefault();
+        const btn = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+        if (btn && !btn.disabled) btn.click();
+      }
+      lastTapTime = now;
+    }, { passive: false });
+
     const sn = Store.get('ukiyoe_name'); if (sn) $('name-in').value = sn;
     document.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => {
       S.gender = c.dataset.gender; SFX.clack();
@@ -2932,6 +3107,10 @@ body::before{
     $('btn-again').onclick = startRace;
     $('btn-menu').onclick = () => { show('start'); refreshStart(); };
     $('btn-mute').onclick = () => { $('btn-mute').textContent = SFX.toggle() ? '🔇' : '🔊'; };
+    $('btn-help').onclick = () => { $('help-modal').classList.add('open'); SFX.clack(); };
+    $('btn-help-close').onclick = () => $('help-modal').classList.remove('open');
+    $('btn-help-ok').onclick = () => { $('help-modal').classList.remove('open'); SFX.clack(); };
+    $('help-modal').onclick = e => { if (e.target === $('help-modal')) $('help-modal').classList.remove('open'); };
     $('btn-cat').onclick = () => { $('cat-modal').classList.add('open'); SFX.clack(); };
     $('btn-cat-close').onclick = () => $('cat-modal').classList.remove('open');
     $('cat-modal').onclick = e => { if (e.target === $('cat-modal')) $('cat-modal').classList.remove('open'); };
