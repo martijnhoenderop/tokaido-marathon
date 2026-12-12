@@ -2577,8 +2577,7 @@ body::before{
   function saveLbs(l) { Store.set(KEY, JSON.stringify(l)); }
 
   // --- Shared Cloud Database Adapter (Gratis Firebase Realtime DB Spark Plan + Drive fallback) ---
-  // Vul hieronder jouw gratis Firebase Realtime Database URL in (bijv. https://jouw-project-default-rtdb.europe-west1.firebasedatabase.app)
-  const FIREBASE_DB_URL = '';
+  const FIREBASE_DB_URL = 'https://tokaido-marathon-default-rtdb.europe-west1.firebasedatabase.app';
 
   const CloudDB = (() => {
     function normFbUrl(raw) {
