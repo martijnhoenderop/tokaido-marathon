@@ -97,22 +97,52 @@ body::before{
 }
 .hero-ov h2{margin:0;font-size:clamp(15px,4vw,22px);text-shadow:1.5px 1.5px 0 var(--sumi);line-height:1.15;}
 .hero-ov p{margin:2px 0 0;font-size:11px;color:#f3e8d2;text-shadow:1px 1px 0 var(--sumi);}
-.mob-tabs{display:none;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0;}
+.mob-tabs{display:none;grid-template-columns:repeat(3,1fr);gap:5px;flex-shrink:0;}
 .mob-tab{
-  font-family:inherit;font-size:12.5px;font-weight:800;min-height:34px;padding:5px 8px;
+  font-family:inherit;font-size:12px;font-weight:800;min-height:34px;padding:4px 5px;
   border:2px solid var(--sumi);background:var(--washi-d);color:var(--sumi);cursor:pointer;
-  box-shadow:2px 2px 0 var(--sumi);touch-action:manipulation;
+  box-shadow:2px 2px 0 var(--sumi);touch-action:manipulation;white-space:nowrap;
 }
 .mob-tab.active{background:var(--indigo);color:var(--washi);}
+.mob-tab.sjoel-tab{background:#f2dfb8;color:var(--sumi);}
+.desk-sjoel{display:inline-flex;}
 .setup-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;flex:1;min-height:0;overflow:hidden;}
 @media(max-width:720px){
-  .hero-canvas{height:78px;}
+  .hero-canvas{height:76px;}
   .hero-ov p{display:none;}
   .mob-tabs{display:grid;}
+  .desk-sjoel{display:none;}
   .setup-grid{display:flex;flex-direction:column;}
   .setup-grid .card{flex:1;min-height:0;}
   .setup-grid .card.mob-hide{display:none;}
 }
+/* Sjoelen Screen */
+.sjoel-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0;}
+.sjoel-hud .hud-b{padding:4px 6px;text-align:center;}
+.sjoel-hud .hud-v{font-size:15px;}
+.sjoel-stage{
+  position:relative;flex:1;min-height:0;border:2px solid var(--sumi);
+  background:linear-gradient(180deg,#e9dcc1,#dfd0b2);box-shadow:3px 3px 0 rgba(27,26,30,.24);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#sjoelCanvas{display:block;width:100%;flex:1;min-height:0;touch-action:none;cursor:grab;}
+.sjoel-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;
+  padding:6px 8px;background:#f5ebd5;border-top:2px solid var(--sumi);
+}
+.sjoel-toast{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:15;
+  background:var(--indigo);color:var(--washi);border:2px solid var(--sumi);
+  box-shadow:3px 3px 0 var(--sumi);padding:6px 14px;font-size:13px;font-weight:800;
+  white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s ease;
+}
+.sjoel-toast.show{opacity:1;}
+.sensor-pill{
+  font-size:11.5px;font-weight:800;padding:4px 8px;min-height:32px;
+  border:2px solid var(--sumi);background:#fff8e6;color:var(--sumi);
+  box-shadow:1.5px 1.5px 0 var(--sumi);cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+}
+.sensor-pill.on{background:#d8eadc;border-color:var(--pine);color:var(--pine);}
 .lbl{display:block;font-size:12px;font-weight:800;margin-bottom:3px;}
 .uk-input{
   width:100%;font-family:inherit;font-size:16px;font-weight:700;padding:6px 10px;
@@ -293,8 +323,9 @@ body::before{
       </div>
     </div>
     <div class="mob-tabs">
-      <button id="mtab-setup" class="mob-tab active" type="button">🏃 Start Race</button>
-      <button id="mtab-lb" class="mob-tab" type="button">🏆 Klassement</button>
+      <button id="mtab-setup" class="mob-tab active" type="button">🏃 Marathon</button>
+      <button id="mtab-sjoel" class="mob-tab sjoel-tab" type="button">🥏 Sjoelen</button>
+      <button id="mtab-lb" class="mob-tab" type="button">🏆 Uitslagen</button>
     </div>
     <div class="setup-grid">
       <div id="card-setup" class="card" style="justify-content:space-between;gap:6px">
@@ -326,7 +357,10 @@ body::before{
           </div>
           <div id="pack-info" style="font-size:11.5px;padding:6px 8px;background:#efe4cc;border:1.5px solid #1b1a1e;line-height:1.25"></div>
         </div>
-        <button id="btn-start" class="uk-btn uk-btn-p" type="button" style="width:100%;font-size:15.5px;min-height:46px">⛩️ Start de Marathon!</button>
+        <div style="display:flex;gap:6px">
+          <button id="btn-start" class="uk-btn uk-btn-p" type="button" style="flex:1;font-size:15.5px;min-height:46px">⛩️ Start de Marathon!</button>
+          <button id="btn-open-sjoel" class="uk-btn uk-btn-i desk-sjoel" type="button" style="min-height:46px;white-space:nowrap">🥏 Sjoelen</button>
+        </div>
       </div>
       <div id="card-lb" class="card mob-hide">
         <div class="panel-h">
@@ -337,11 +371,37 @@ body::before{
           </div>
         </div>
         <div id="start-tabs" class="lb-tabs">
-          <button class="lb-tab active" data-tab="makkelijk" type="button">Makkelijk (10)</button>
-          <button class="lb-tab" data-tab="normaal" type="button">Normaal (20)</button>
-          <button class="lb-tab" data-tab="moeilijk" type="button">Moeilijk (40)</button>
+          <button class="lb-tab active" data-tab="makkelijk" type="button">Makkelijk</button>
+          <button class="lb-tab" data-tab="normaal" type="button">Normaal</button>
+          <button class="lb-tab" data-tab="moeilijk" type="button">Moeilijk</button>
+          <button class="lb-tab" data-tab="sjoelen" type="button">🥏 Sjoel</button>
         </div>
         <div id="start-lb" class="lb-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANDALONE SJOELEN (MOTION SENSORS + TOUCH FALLBACK) -->
+  <section id="scr-sjoel" class="screen">
+    <div class="sjoel-hud">
+      <div class="hud-b"><div class="hud-l">Punten</div><div id="sj-score" class="hud-v">0</div></div>
+      <div class="hud-b"><div class="hud-l">Beurt</div><div id="sj-turn" class="hud-v">1 / 3</div></div>
+      <div class="hud-b"><div class="hud-l">Schijven</div><div id="sj-left" class="hud-v">30</div></div>
+      <div class="hud-b"><div class="hud-l">Record</div><div id="sj-best" class="hud-v st-ok">0 pt</div></div>
+    </div>
+    <div class="mg-inst" style="padding:5px 9px;font-size:12px">
+      <div class="inst-row"><span class="inst-tag">SJOELEN</span><span id="sj-tip">Kantel links/rechts om te richten • Zwiep vooruit (of veeg omhoog) om te schuiven!</span></div>
+    </div>
+    <div class="sjoel-stage">
+      <div id="sj-toast" class="sjoel-toast">Beurt 1 — 30 schijven!</div>
+      <canvas id="sjoelCanvas"></canvas>
+      <div id="sj-overlay" class="mg-res" style="display:none"></div>
+      <div class="sjoel-foot">
+        <button id="btn-sj-sensor" class="sensor-pill" type="button">📱 Activeer sensor</button>
+        <div style="display:flex;gap:5px">
+          <button id="btn-sj-reset" class="uk-btn uk-btn-sm" type="button">🔄 Nieuw</button>
+          <button id="btn-sj-back" class="uk-btn uk-btn-i uk-btn-sm" type="button">← Menu</button>
+        </div>
       </div>
     </div>
   </section>
@@ -2711,7 +2771,82 @@ body::before{
     function safeKey(id) {
       return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('r_' + Date.now());
     }
+    const SJOEL_KEY = 'ukiyoe_sjoel_lb_v1';
+    function loadSjoel() {
+      try { const a = JSON.parse(Store.get(SJOEL_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+      catch (_) { return []; }
+    }
+    function saveSjoelLocal(arr) { Store.set(SJOEL_KEY, JSON.stringify(arr)); }
+    function normSjoel(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : Object.values(raw);
+      return arr
+        .filter(e => e && typeof e === 'object' && e.id && !isNaN(Number(e.score)) && Number(e.score) >= 0 && Number(e.score) <= 148)
+        .map(e => ({
+          id: String(e.id),
+          name: String(e.name || 'Speler').slice(0, 22),
+          score: Math.round(Number(e.score)),
+          sets: Number(e.sets || 0),
+          date: String(e.date || '')
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 100);
+    }
+    function applySjoelRemote(data) {
+      const clean = normSjoel(data);
+      saveSjoelLocal(clean);
+      if (S.tab === 'sjoelen') renderLb('start-lb', 'sjoelen');
+      if (typeof SjoelGame !== 'undefined' && SjoelGame.refreshBest) SjoelGame.refreshBest();
+    }
+    function syncSjoel() {
+      if (!hasFB()) return Promise.resolve();
+      return fetch(`${fbUrl}/sjoelen.json`)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(res => { if (res !== null) applySjoelRemote(res); })
+        .catch(() => {});
+    }
+    function saveSjoel(entry) {
+      const list = loadSjoel();
+      list.push(entry);
+      list.sort((a, b) => b.score - a.score);
+      saveSjoelLocal(list.slice(0, 100));
+      if (S.tab === 'sjoelen') renderLb('start-lb', 'sjoelen');
+      if (!hasFB()) return Promise.resolve();
+      const key = safeKey(entry.id);
+      const payload = {
+        id: key,
+        name: String(entry.name || 'Speler').trim().slice(0, 22) || 'Speler',
+        score: Math.max(0, Math.min(148, Math.round(Number(entry.score || 0)))),
+        sets: Math.max(0, Math.min(7, Math.round(Number(entry.sets || 0)))),
+        date: String(entry.date || '')
+      };
+      return fetch(`${fbUrl}/sjoelen/${key}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return syncSjoel(); })
+        .catch(() => {});
+    }
+    function renameSjoel(id, name) {
+      const cleanName = String(name || '').trim().slice(0, 22);
+      if (!cleanName) return Promise.resolve();
+      const list = loadSjoel();
+      const found = list.find(e => e.id === id);
+      if (found) { found.name = cleanName; saveSjoelLocal(list); }
+      if (S.tab === 'sjoelen') renderLb('start-lb', 'sjoelen');
+      if (!hasFB()) return Promise.resolve();
+      const key = safeKey(id);
+      return fetch(`${fbUrl}/sjoelen/${key}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: cleanName })
+      })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return syncSjoel(); })
+        .catch(() => {});
+    }
     function sync() {
+      syncSjoel();
       if (hasFB()) {
         setBadge('🔥 Laden...', false);
         return fetch(`${fbUrl}/leaderboards.json`)
@@ -2803,7 +2938,7 @@ body::before{
       sync();
       return true;
     }
-    return { sync, saveRun, renameRun, setFirebaseUrl, isOnline, normList };
+    return { sync, saveRun, renameRun, syncSjoel, saveSjoel, renameSjoel, loadSjoel, setFirebaseUrl, isOnline, normList, normSjoel };
   })();
 
   function getSorted(d) { return (loadLbs()[d] || []).slice().sort((a, b) => a.sec - b.sec); }
@@ -2850,11 +2985,25 @@ body::before{
   }
   function show(s) {
     S.scr = s;
-    ['start', 'track', 'mg', 'fin'].forEach(x => $('scr-' + x).classList.toggle('active', x === s));
+    ['start', 'sjoel', 'track', 'mg', 'fin'].forEach(x => { const el = $('scr-' + x); if (el) el.classList.toggle('active', x === s); });
+    if (s !== 'sjoel' && typeof SjoelGame !== 'undefined' && SjoelGame.stop) SjoelGame.stop();
     window.scrollTo(0, 0);
   }
   function renderLb(id, diff, hi = null) {
-    const el = $(id), list = getSorted(diff);
+    const el = $(id);
+    if (!el) return;
+    if (diff === 'sjoelen') {
+      const list = CloudDB.loadSjoel().slice().sort((a, b) => b.score - a.score);
+      if (!list.length) {
+        el.innerHTML = `<div class="lb-empty">Nog geen sjoelscores.<br>Speel <strong>🥏 Sjoelen</strong> en zet de eerste topscore (max. 148 pt)!</div>`;
+        return;
+      }
+      el.innerHTML = `<table class="lb-tbl"><thead><tr><th>Pos</th><th>Speler</th><th>Punten</th><th>Sets</th></tr></thead><tbody>` +
+        list.slice(0, 30).map((e, i) => `<tr class="${i === 0 ? 'wr' : ''} ${hi === e.id ? 'cur' : ''}"><td>${i === 0 ? '🏆 WR' : '#' + (i + 1)}</td><td>🥏 ${esc(e.name)}</td><td style="font-family:monospace;font-weight:800">${e.score} pt</td><td>${e.sets}×20</td></tr>`).join('') +
+        `</tbody></table>`;
+      return;
+    }
+    const list = getSorted(diff);
     if (!list.length) {
       el.innerHTML = `<div class="lb-empty">Nog geen uitslagen op <strong>${DIFFS[diff].l}</strong>.<br>Bij je eerste poging loop je helemaal alleen — zet het eerste Wereldrecord!</div>`;
       return;
@@ -3037,8 +3186,640 @@ body::before{
     refreshStart();
   }
 
+  // --- Mobile Motion Sensor Engine (iOS 13+ Permission + Tilt Aim + Forward Flick Impulse) ---
+  const MotionSensor = (() => {
+    let status = 'idle'; // 'idle' | 'granted' | 'denied' | 'unsupported'
+    let listening = false;
+    let rawGamma = 0, smoothGamma = 0, zeroGamma = 0, hasOrientation = false;
+    let lastGravityY = null, lastGravityZ = null, lastFlickAt = 0;
+    let onFlickCb = null;
+
+    function isSupported() {
+      return typeof window !== 'undefined' && ('DeviceMotionEvent' in window || 'DeviceOrientationEvent' in window);
+    }
+    function needsPermission() {
+      return (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') ||
+             (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
+    }
+    function handleOrientation(e) {
+      if (e && typeof e.gamma === 'number' && !isNaN(e.gamma)) {
+        hasOrientation = true;
+        rawGamma = Math.max(-45, Math.min(45, e.gamma));
+        const adj = Math.max(-24, Math.min(24, rawGamma - zeroGamma));
+        smoothGamma += (adj - smoothGamma) * 0.24;
+      }
+    }
+    function handleMotion(e) {
+      if (!e || !onFlickCb) return;
+      const now = performance.now();
+      if (now - lastFlickAt < 420) return;
+      let ax = 0, ay = 0, az = 0, impulse = 0;
+      const a = e.acceleration;
+      if (a && typeof a.y === 'number' && a.y !== null) {
+        ax = a.x || 0; ay = a.y || 0; az = a.z || 0;
+        // Forward/upward sliding flick in portrait phone hold
+        impulse = Math.max(ay, -az * 0.92, (ay > 1.4 || az < -1.8) ? Math.hypot(ay, az) * 0.85 : 0);
+      } else if (e.accelerationIncludingGravity && typeof e.accelerationIncludingGravity.y === 'number') {
+        const g = e.accelerationIncludingGravity;
+        const gy = g.y || 0, gz = g.z || 0;
+        if (lastGravityY !== null) {
+          const dy = gy - lastGravityY, dz = gz - lastGravityZ;
+          impulse = Math.max(dy, -dz * 0.9);
+          ax = (g.x || 0) * 0.25;
+        }
+        lastGravityY = gy; lastGravityZ = gz;
+      }
+      if (impulse >= 4.2) {
+        lastFlickAt = now;
+        const strength = Math.min(1, (impulse - 4.2) / 11.5);
+        onFlickCb({ strength, impulse, ax });
+      }
+    }
+    function attach(cb) {
+      onFlickCb = cb;
+      if (!listening) {
+        listening = true;
+        window.addEventListener('deviceorientation', handleOrientation);
+        window.addEventListener('devicemotion', handleMotion);
+      }
+    }
+    function detach() {
+      onFlickCb = null;
+      if (listening) {
+        listening = false;
+        window.removeEventListener('deviceorientation', handleOrientation);
+        window.removeEventListener('devicemotion', handleMotion);
+      }
+    }
+    function requestPermission() {
+      if (!isSupported()) { status = 'unsupported'; return Promise.resolve(status); }
+      if (!needsPermission()) { status = 'granted'; return Promise.resolve(status); }
+      const reqs = [];
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        reqs.push(DeviceMotionEvent.requestPermission().catch(() => 'denied'));
+      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        reqs.push(DeviceOrientationEvent.requestPermission().catch(() => 'denied'));
+      }
+      return Promise.all(reqs).then(res => {
+        status = res.some(r => r === 'granted') ? 'granted' : 'denied';
+        return status;
+      });
+    }
+    function calibrate() { zeroGamma = rawGamma; smoothGamma = 0; }
+    function getTiltNorm() { return Math.max(-1, Math.min(1, smoothGamma / 22)); }
+    function getStatus() { return status; }
+    function isActive() { return status === 'granted' && (hasOrientation || listening); }
+    return {
+      isSupported, needsPermission, requestPermission, attach, detach, calibrate,
+      getTiltNorm, getStatus, isActive,
+      // Expose handlers for deterministic unit testing
+      _handleOrientation: handleOrientation, _handleMotion: handleMotion
+    };
+  })();
+
+  // --- Standalone Tōkaidō Sjoelen Engine (Classic 30 Pucks, 3 Turns, 2-3-4-1 + 20pt Quartet Bonus) ---
+  const SjoelGame = (() => {
+    const W = 360, H = 440;
+    const LEFT = 22, RIGHT = 338, TOP = 18, BOTTOM = 426;
+    const INNER_W = RIGHT - LEFT; // 316
+    const GATE_Y = 122, WALL_HALF = 6, R = 16.5, LAUNCH_Y = 392;
+    const GATE_VALS = [2, 3, 4, 1];
+    const DIVS = [LEFT + INNER_W * 0.25, LEFT + INNER_W * 0.5, LEFT + INNER_W * 0.75];
+
+    let active = false, rafId = 0, lastPerf = 0, toastTm = null;
+    let turn = 1, pucksInHand = 30, aimX = W / 2, restTimer = 0, finished = false;
+    let pucks = []; // { x, y, vx, vy, locked, gateIdx, col, kanji }
+    let lockedCounts = [0, 0, 0, 0];
+    let lastPower = 0, powerFade = 0, savedId = null, pointerBound = false;
+    let drag = null; // { startX, startY, curX, curY, t0 }
+    const KANJI = ['走', '水', '風', '勝'];
+    const PUCK_COLS = ['#8c2b1e', '#1e4266', '#345e45', '#7a542e'];
+
+    function calcScore(counts) {
+      const c = [counts[0] || 0, counts[1] || 0, counts[2] || 0, counts[3] || 0];
+      const sets = Math.min(c[0], c[1], c[2], c[3]);
+      const rem = (c[0] - sets) * 2 + (c[1] - sets) * 3 + (c[2] - sets) * 4 + (c[3] - sets) * 1;
+      return { sets, setPts: sets * 20, remPts: rem, total: sets * 20 + rem, counts: c };
+    }
+
+    function currentCounts() {
+      const c = lockedCounts.slice();
+      pucks.forEach(p => {
+        if (!p.locked && p.y < GATE_Y - R * 0.55) {
+          const gi = Math.max(0, Math.min(3, Math.floor((p.x - LEFT) / (INNER_W / 4))));
+          c[gi]++;
+        }
+      });
+      return c;
+    }
+
+    function showToast(msg) {
+      const el = $('sj-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTm);
+      toastTm = setTimeout(() => el.classList.remove('show'), 1900);
+    }
+
+    function refreshBest() {
+      const list = CloudDB.loadSjoel().slice().sort((a, b) => b.score - a.score);
+      const bestEl = $('sj-best');
+      if (bestEl) bestEl.textContent = list.length ? `${list[0].score} pt` : '0 pt';
+    }
+
+    function updateHud() {
+      const sc = calcScore(currentCounts());
+      if ($('sj-score')) $('sj-score').textContent = String(sc.total);
+      if ($('sj-turn')) $('sj-turn').textContent = `${turn} / 3`;
+      if ($('sj-left')) $('sj-left').textContent = String(pucksInHand);
+      refreshBest();
+    }
+
+    function updateSensorBtn() {
+      const b = $('btn-sj-sensor');
+      const tip = $('sj-tip');
+      if (!b) return;
+      const st = MotionSensor.getStatus();
+      if (st === 'granted') {
+        b.className = 'sensor-pill on';
+        b.textContent = '📱 Sensor Aan (Nul)';
+        if (tip) tip.textContent = 'Kantel telefoon = richten • Zwiep vooruit (of veeg omhoog) = schuiven!';
+      } else if (st === 'denied') {
+        b.className = 'sensor-pill';
+        b.textContent = '👆 Veeg-modus';
+        if (tip) tip.textContent = 'Veeg met je vinger omhoog over de houten sjoelbak om te schuiven!';
+      } else if (!MotionSensor.isSupported()) {
+        b.className = 'sensor-pill';
+        b.textContent = '🖱️ Veeg / Sleep';
+        if (tip) tip.textContent = 'Sleep en veeg met muis/vinger omhoog over de sjoelbak om te schuiven!';
+      } else {
+        b.className = 'sensor-pill';
+        b.textContent = '📱 Activeer sensor';
+        if (tip) tip.textContent = 'Tik "Activeer sensor" voor beweging, of veeg direct omhoog op de bak!';
+      }
+    }
+
+    function launchPuck(vx, vy) {
+      if (finished || pucksInHand <= 0) return false;
+      const idx = 30 - pucksInHand;
+      pucksInHand--;
+      const clampedVy = Math.min(-380, Math.max(-1240, vy));
+      const clampedVx = Math.max(-340, Math.min(340, vx));
+      pucks.push({
+        x: Math.max(LEFT + R + 2, Math.min(RIGHT - R - 2, aimX)),
+        y: LAUNCH_Y,
+        vx: clampedVx,
+        vy: clampedVy,
+        locked: false,
+        scoredSound: false,
+        col: PUCK_COLS[idx % PUCK_COLS.length],
+        kanji: KANJI[idx % KANJI.length]
+      });
+      lastPower = Math.min(1, (-clampedVy - 380) / 860);
+      powerFade = 1;
+      restTimer = 0;
+      SFX.taiko(125 + Math.round(lastPower * 45));
+      updateHud();
+      return true;
+    }
+
+    function stepPhysics(dt) {
+      const sub = 2;
+      const sdt = dt / sub;
+      const fric = Math.pow(0.24, sdt);
+      for (let s = 0; s < sub; s++) {
+        // Integrate & wall collisions
+        for (let i = 0; i < pucks.length; i++) {
+          const p = pucks[i];
+          if (p.locked) continue;
+          p.x += p.vx * sdt;
+          p.y += p.vy * sdt;
+          const pFric = p.y < GATE_Y - R * 0.55 ? Math.pow(0.08, sdt) : fric;
+          p.vx *= pFric;
+          p.vy *= pFric;
+          if (Math.hypot(p.vx, p.vy) < 14) { p.vx = 0; p.vy = 0; }
+
+          // Outer wooden rails (cushioned back wall inside pockets so scored pucks don't bounce back out)
+          if (p.x < LEFT + R) { p.x = LEFT + R; p.vx = Math.abs(p.vx) * 0.72; if (Math.abs(p.vx) > 40) SFX.clack(); }
+          if (p.x > RIGHT - R) { p.x = RIGHT - R; p.vx = -Math.abs(p.vx) * 0.72; if (Math.abs(p.vx) > 40) SFX.clack(); }
+          if (p.y < TOP + R) { p.y = TOP + R; p.vy = Math.abs(p.vy) * 0.18; if (Math.abs(p.vy) > 35) SFX.clack(); }
+          if (p.y > BOTTOM - R) { p.y = BOTTOM - R; p.vy = -Math.abs(p.vy) * 0.45; }
+
+          // 3 Wooden gate divider posts (rounded tip at GATE_Y + side walls for y < GATE_Y)
+          for (let d = 0; d < DIVS.length; d++) {
+            const dx = DIVS[d];
+            if (p.y < GATE_Y) {
+              const distX = p.x - dx;
+              if (Math.abs(distX) < R + WALL_HALF) {
+                const dir = distX >= 0 ? 1 : -1;
+                p.x = dx + dir * (R + WALL_HALF);
+                p.vx = dir * Math.abs(p.vx) * 0.72;
+                if (Math.abs(p.vx) > 35) SFX.clack();
+              }
+            } else {
+              // Circle collision against rounded post nose (dx, GATE_Y)
+              const ox = p.x - dx, oy = p.y - GATE_Y;
+              const dist = Math.hypot(ox, oy);
+              const minD = R + WALL_HALF;
+              if (dist > 0.001 && dist < minD) {
+                const nx = ox / dist, ny = oy / dist;
+                p.x = dx + nx * minD;
+                p.y = GATE_Y + ny * minD;
+                const vn = p.vx * nx + p.vy * ny;
+                if (vn < 0) {
+                  p.vx -= 1.72 * vn * nx;
+                  p.vy -= 1.72 * vn * ny;
+                  if (Math.abs(vn) > 45) SFX.clack();
+                }
+              }
+            }
+          }
+
+          if (!p.scoredSound && p.y < GATE_Y - R * 0.55) {
+            p.scoredSound = true;
+            const gi = Math.max(0, Math.min(3, Math.floor((p.x - LEFT) / (INNER_W / 4))));
+            SFX.koto(GATE_VALS[gi] + 1);
+          }
+        }
+
+        // Puck-to-puck elastic collisions
+        for (let i = 0; i < pucks.length; i++) {
+          for (let j = i + 1; j < pucks.length; j++) {
+            const a = pucks[i], b = pucks[j];
+            if (a.locked && b.locked) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = R * 2;
+            if (dist > 0.001 && dist < minD) {
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = minD - dist;
+              if (a.locked) { b.x += nx * overlap; b.y += ny * overlap; }
+              else if (b.locked) { a.x -= nx * overlap; a.y -= ny * overlap; }
+              else {
+                a.x -= nx * overlap * 0.5; a.y -= ny * overlap * 0.5;
+                b.x += nx * overlap * 0.5; b.y += ny * overlap * 0.5;
+              }
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const velN = rvx * nx + rvy * ny;
+              if (velN < 0) {
+                const imp = -1.82 * velN * 0.5;
+                if (!a.locked) { a.vx -= imp * nx; a.vy -= imp * ny; }
+                if (!b.locked) { b.vx += imp * nx; b.vy += imp * ny; }
+                if (Math.abs(velN) > 55) SFX.clack();
+              }
+            }
+          }
+        }
+      }
+
+      // Check turn completion
+      const moving = pucks.some(p => !p.locked && (p.vx !== 0 || p.vy !== 0));
+      if (!moving && pucksInHand === 0 && !finished) {
+        restTimer += dt;
+        if (restTimer >= 0.45) {
+          restTimer = 0;
+          advanceTurn();
+        }
+      } else {
+        restTimer = 0;
+      }
+      updateHud();
+    }
+
+    function advanceTurn() {
+      let outside = 0;
+      const scoredNow = [];
+      pucks.forEach(p => {
+        if (p.locked) return;
+        if (p.y < GATE_Y - R * 0.55) {
+          const gi = Math.max(0, Math.min(3, Math.floor((p.x - LEFT) / (INNER_W / 4))));
+          lockedCounts[gi]++;
+          scoredNow.push({ gi, col: p.col, kanji: p.kanji });
+        } else {
+          outside++;
+        }
+      });
+      // Rebuild neatly stacked locked pucks inside each pocket so turn 2/3 has clean lanes!
+      pucks = [];
+      for (let g = 0; g < 4; g++) {
+        const cnt = lockedCounts[g];
+        const gx = LEFT + (g + 0.5) * (INNER_W / 4);
+        for (let k = 0; k < cnt; k++) {
+          const row = Math.floor(k / 2), col = k % 2;
+          pucks.push({
+            x: gx + (col === 0 ? -12 : 12),
+            y: TOP + 16 + row * 12,
+            vx: 0, vy: 0, locked: true, scoredSound: true,
+            col: PUCK_COLS[(g + k) % PUCK_COLS.length],
+            kanji: KANJI[(g + k) % KANJI.length]
+          });
+        }
+      }
+
+      if (outside === 0 || turn >= 3) {
+        finishSjoel();
+      } else {
+        turn++;
+        pucksInHand = outside;
+        SFX.ok();
+        showToast(turn === 3 ? `Laatste beurt — nog ${outside} schijven!` : `Beurt ${turn} — nog ${outside} schijven!`);
+        updateHud();
+      }
+    }
+
+    function finishSjoel() {
+      finished = true;
+      const sc = calcScore(lockedCounts);
+      const prev = CloudDB.loadSjoel().slice().sort((a, b) => b.score - a.score);
+      const isWR = !prev.length || sc.total > prev[0].score;
+      const nm = ($('name-in') && $('name-in').value.trim()) || S.name || (S.gender === 'man' ? 'Koji' : 'Hana');
+      savedId = `sj_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+      const entry = { id: savedId, name: nm, score: sc.total, sets: sc.sets, date: new Date().toLocaleDateString('nl-NL') };
+      CloudDB.saveSjoel(entry);
+      SFX.fanfare();
+      updateHud();
+
+      const ov = $('sj-overlay');
+      if (!ov) return;
+      ov.style.display = 'flex';
+      ov.innerHTML = `<div class="mg-rcard" style="max-width:350px">
+        <div class="stamp ${isWR ? 'ok' : ''}">${isWR ? '🏆 NIEUW RECORD!' : 'SJOELEN KLAAR!'}</div>
+        <div class="fin-time" style="margin:2px 0">${sc.total} PT</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">
+          ${sc.sets}× kwartet (${sc.setPts} pt) + los (${sc.remPts} pt)
+        </div>
+        <div class="chips" style="margin-bottom:8px">
+          <span class="chip">[2]: ${sc.counts[0]}</span>
+          <span class="chip">[3]: ${sc.counts[1]}</span>
+          <span class="chip">[4]: ${sc.counts[2]}</span>
+          <span class="chip">[1]: ${sc.counts[3]}</span>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:8px">
+          <input id="sj-name-in" class="uk-input" type="text" maxlength="22" value="${esc(nm)}" placeholder="Jouw naam..." />
+          <button id="btn-sj-save" class="uk-btn uk-btn-i uk-btn-sm" type="button" style="min-height:38px">Opslaan</button>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button id="btn-sj-again" class="uk-btn uk-btn-p" type="button" style="flex:1">🔄 Nog een potje</button>
+          <button id="btn-sj-lb" class="uk-btn uk-btn-sm" type="button">🏆 Uitslagen</button>
+        </div>
+      </div>`;
+      $('btn-sj-save').onclick = () => {
+        const n2 = ($('sj-name-in').value || '').trim();
+        if (!n2 || !savedId) return;
+        S.name = n2; if ($('name-in')) $('name-in').value = n2; Store.set('ukiyoe_name', n2);
+        CloudDB.renameSjoel(savedId, n2);
+        SFX.koto(5);
+        showToast('Naam opgeslagen!');
+      };
+      $('btn-sj-again').onclick = () => reset();
+      $('btn-sj-lb').onclick = () => {
+        S.tab = 'sjoelen';
+        show('start');
+        $('mtab-lb').click();
+        refreshStart();
+      };
+    }
+
+    function drawPuck(ctx, x, y, col, kanji, ghost = false) {
+      ctx.save();
+      if (ghost) ctx.globalAlpha = 0.85;
+      // Subtle wood shadow
+      ctx.fillStyle = 'rgba(27,26,30,.24)';
+      ctx.beginPath(); ctx.arc(x + 2, y + 3, R, 0, Math.PI * 2); ctx.fill();
+      // Lacquer wooden disc
+      ctx.fillStyle = col; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Inner carved wood ring
+      ctx.strokeStyle = 'rgba(244,236,218,.55)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(x, y, R - 4.5, 0, Math.PI * 2); ctx.stroke();
+      // Ukiyo-e kanji stamp
+      ctx.fillStyle = PAL.washi; ctx.font = 'bold 11px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(kanji, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawBoard() {
+      const cv = $('sjoelCanvas');
+      if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      const cw = Math.max(260, Math.floor(r.width || 360));
+      const ch = Math.max(260, Math.floor(r.height || 440));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cv.width !== cw * dpr || cv.height !== ch * dpr) { cv.width = cw * dpr; cv.height = ch * dpr; }
+      const ctx = cv.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#e7dac0';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Fit logical 360x440 board centered inside canvas
+      const sc = Math.min(cw / W, ch / H);
+      const ox = (cw - W * sc) / 2, oy = (ch - H * sc) / 2;
+      ctx.translate(ox, oy);
+      ctx.scale(sc, sc);
+
+      // Outer dark Edo lacquered wooden frame
+      ctx.fillStyle = '#5c3c24'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(8, 6, W - 16, H - 12, 10); ctx.fill(); ctx.stroke();
+
+      // Polished hinoki wood bed
+      const wood = ctx.createLinearGradient(LEFT, TOP, RIGHT, TOP);
+      wood.addColorStop(0, '#c7a26d'); wood.addColorStop(0.5, '#dbb984'); wood.addColorStop(1, '#c39c66');
+      ctx.fillStyle = wood;
+      ctx.fillRect(LEFT, TOP, INNER_W, BOTTOM - TOP);
+      ctx.strokeRect(LEFT, TOP, INNER_W, BOTTOM - TOP);
+
+      // Subtle wood grain planks
+      ctx.strokeStyle = 'rgba(92,60,36,.16)'; ctx.lineWidth = 1.2;
+      for (let x = LEFT + 26; x < RIGHT; x += 26) {
+        ctx.beginPath(); ctx.moveTo(x, TOP); ctx.lineTo(x, BOTTOM); ctx.stroke();
+      }
+
+      // Scoring pocket shaded interiors (above GATE_Y)
+      const cNow = currentCounts();
+      for (let g = 0; g < 4; g++) {
+        const gx = LEFT + g * (INNER_W / 4);
+        ctx.fillStyle = g % 2 === 0 ? 'rgba(30,66,102,.14)' : 'rgba(199,60,42,.11)';
+        ctx.fillRect(gx, TOP, INNER_W / 4, GATE_Y - TOP);
+      }
+
+      // Start launch line & wooden crossbar
+      ctx.strokeStyle = 'rgba(27,26,30,.32)'; ctx.setLineDash([7, 7]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(LEFT + 4, 355); ctx.lineTo(RIGHT - 4, 355); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw pucks already on board / inside pockets
+      pucks.forEach(p => drawPuck(ctx, p.x, p.y, p.col, p.kanji));
+
+      // Draw 3 wooden divider posts
+      DIVS.forEach(dx => {
+        ctx.fillStyle = '#6c462a'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(dx - WALL_HALF, TOP, WALL_HALF * 2, GATE_Y - TOP + WALL_HALF, [0, 0, WALL_HALF, WALL_HALF]);
+        ctx.fill(); ctx.stroke();
+      });
+
+      // Overhanging wooden gate arch bar (Edo vermilion + ochre plaques)
+      ctx.fillStyle = '#4f331e'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4;
+      ctx.fillRect(LEFT - 4, GATE_Y - 12, INNER_W + 8, 18);
+      ctx.strokeRect(LEFT - 4, GATE_Y - 12, INNER_W + 8, 18);
+
+      for (let g = 0; g < 4; g++) {
+        const cx = LEFT + (g + 0.5) * (INNER_W / 4);
+        // Plaque
+        ctx.fillStyle = GATE_VALS[g] === 4 ? PAL.verm : PAL.indigo;
+        ctx.strokeStyle = PAL.washi; ctx.lineWidth = 1.5;
+        ctx.fillRect(cx - 16, GATE_Y - 11, 32, 16);
+        ctx.strokeRect(cx - 16, GATE_Y - 11, 32, 16);
+        ctx.fillStyle = PAL.washi; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(GATE_VALS[g]), cx, GATE_Y - 3);
+        // Pocket count pill below top edge
+        if (cNow[g] > 0) {
+          ctx.fillStyle = 'rgba(244,236,218,.88)'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.2;
+          ctx.fillRect(cx - 12, TOP + 3, 24, 15); ctx.strokeRect(cx - 12, TOP + 3, 24, 15);
+          ctx.fillStyle = PAL.sumi; ctx.font = 'bold 10.5px monospace';
+          ctx.fillText('×' + cNow[g], cx, TOP + 11);
+        }
+      }
+
+      // Aiming guide & active puck in hand
+      if (!finished && pucksInHand > 0) {
+        const idx = 30 - pucksInHand;
+        // Aim dotted guideline
+        ctx.strokeStyle = 'rgba(199,60,42,.52)'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(aimX, LAUNCH_Y - R);
+        if (drag && drag.curY < drag.startY - 8) {
+          const dx = (drag.curX - drag.startX) * 1.4;
+          ctx.lineTo(aimX + dx, LAUNCH_Y - 140);
+        } else {
+          ctx.lineTo(aimX, GATE_Y + 12);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        drawPuck(ctx, aimX, LAUNCH_Y, PUCK_COLS[idx % PUCK_COLS.length], KANJI[idx % KANJI.length], true);
+      }
+
+      // Power pulse meter on right rail after flick
+      if (powerFade > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = powerFade;
+        const mh = 80 * lastPower;
+        ctx.fillStyle = PAL.verm;
+        ctx.fillRect(RIGHT + 4, LAUNCH_Y - mh, 8, mh);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5;
+        ctx.strokeRect(RIGHT + 4, LAUNCH_Y - 80, 8, 80);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function bindCanvas() {
+      if (pointerBound) return;
+      const cv = $('sjoelCanvas');
+      if (!cv) return;
+      pointerBound = true;
+      function toLogical(e) {
+        const r = cv.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+        const sc = Math.min(r.width / W, r.height / H);
+        const ox = (r.width - W * sc) / 2, oy = (r.height - H * sc) / 2;
+        return { x: (pt.clientX - r.left - ox) / sc, y: (pt.clientY - r.top - oy) / sc };
+      }
+      bindTouch(cv, 'pointerdown', e => {
+        if (!active || finished || pucksInHand <= 0) return;
+        e.preventDefault();
+        const p = toLogical(e);
+        aimX = Math.max(LEFT + R + 4, Math.min(RIGHT - R - 4, p.x));
+        drag = { startX: p.x, startY: p.y, curX: p.x, curY: p.y, t0: performance.now() };
+      });
+      bindTouch(cv, 'pointermove', e => {
+        if (!drag || !active) return;
+        e.preventDefault();
+        const p = toLogical(e);
+        drag.curX = p.x; drag.curY = p.y;
+        // Allow horizontal aiming while moving near start rail
+        if (Math.abs(p.y - drag.startY) < 28) {
+          aimX = Math.max(LEFT + R + 4, Math.min(RIGHT - R - 4, p.x));
+        }
+      });
+      const onEnd = e => {
+        if (!drag || !active) return;
+        const p = toLogical(e);
+        const dx = p.x - drag.startX;
+        const dy = p.y - drag.startY;
+        const dtMs = Math.max(40, Math.min(550, performance.now() - drag.t0));
+        drag = null;
+        if (dy < -18) {
+          // Upward flick: natural sjoel slide!
+          const vy = (dy / (dtMs / 1000)) * 1.05;
+          const vx = (dx / (dtMs / 1000)) * 0.55;
+          launchPuck(vx, Math.min(-420, vy));
+        }
+      };
+      bindTouch(cv, 'pointerup', onEnd);
+      bindTouch(cv, 'pointercancel', () => { drag = null; });
+    }
+
+    function tick(now) {
+      if (!active) return;
+      const dt = Math.min(0.035, (now - lastPerf) / 1000);
+      lastPerf = now;
+      if (MotionSensor.getStatus() === 'granted' && !drag) {
+        const tilt = MotionSensor.getTiltNorm();
+        aimX = (LEFT + R + 4) + ((tilt + 1) / 2) * (INNER_W - (R + 4) * 2);
+      }
+      powerFade = Math.max(0, powerFade - dt * 1.4);
+      stepPhysics(dt);
+      drawBoard();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function reset() {
+      turn = 1; pucksInHand = 30; aimX = W / 2; restTimer = 0; finished = false;
+      pucks = []; lockedCounts = [0, 0, 0, 0]; savedId = null; drag = null;
+      const ov = $('sj-overlay'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; }
+      updateHud();
+      showToast('Beurt 1 — 30 schijven! Kantel & zwiep!');
+    }
+
+    function open(triggerPermission = false) {
+      show('sjoel');
+      bindCanvas();
+      active = true;
+      reset();
+      CloudDB.syncSjoel();
+      MotionSensor.attach(({ strength, ax }) => {
+        if (!active || finished || pucksInHand <= 0) return;
+        const vy = -(540 + strength * 660);
+        const vx = Math.max(-140, Math.min(140, ax * 16));
+        launchPuck(vx, vy);
+      });
+      if (triggerPermission && MotionSensor.getStatus() === 'idle') {
+        MotionSensor.requestPermission().then(() => updateSensorBtn());
+      }
+      updateSensorBtn();
+      lastPerf = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      active = false;
+      cancelAnimationFrame(rafId);
+      MotionSensor.detach();
+    }
+
+    return {
+      open, stop, reset, calcScore, refreshBest, updateSensorBtn,
+      launchPuck, stepPhysics,
+      _getState: () => ({ turn, pucksInHand, aimX, lockedCounts, pucks, finished })
+    };
+  })();
+
   // Expose minimal verification hook for automated checks
-  window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng, CloudDB };
+  window.__MARATHON_DEBUG__ = { getGames: () => GAMES, makeRng, CloudDB, MotionSensor, SjoelGame };
 
   function init() {
     // Global iOS anti-selection, anti-pinch-zoom, and tap-safe anti-double-tap-zoom guards
@@ -3103,6 +3884,28 @@ body::before{
       SFX.clack();
       $('mtab-lb').classList.add('active'); $('mtab-setup').classList.remove('active');
       $('card-lb').classList.remove('mob-hide'); $('card-setup').classList.add('mob-hide');
+    };
+    const openSjoelClick = () => { SFX.clack(); SjoelGame.open(true); };
+    $('mtab-sjoel').onclick = openSjoelClick;
+    $('btn-open-sjoel').onclick = openSjoelClick;
+    $('btn-sj-sensor').onclick = () => {
+      SFX.clack();
+      if (MotionSensor.getStatus() === 'granted') {
+        MotionSensor.calibrate();
+        SjoelGame.updateSensorBtn();
+        const t = $('sj-toast');
+        if (t) { t.textContent = 'Middenpositie gekalibreerd!'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1300); }
+      } else {
+        MotionSensor.requestPermission().then(() => SjoelGame.updateSensorBtn());
+      }
+    };
+    $('btn-sj-reset').onclick = () => { SFX.clack(); SjoelGame.reset(); };
+    $('btn-sj-back').onclick = () => {
+      SFX.clack();
+      show('start');
+      $('mtab-setup').classList.add('active'); $('mtab-lb').classList.remove('active');
+      $('card-setup').classList.remove('mob-hide'); $('card-lb').classList.add('mob-hide');
+      refreshStart();
     };
     $('btn-again').onclick = startRace;
     $('btn-menu').onclick = () => { show('start'); refreshStart(); };

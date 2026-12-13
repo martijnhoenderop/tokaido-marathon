@@ -11,6 +11,13 @@
           ".validate": "newData.hasChildren(['id','name','gender','sec','won','fail']) && newData.child('id').isString() && newData.child('id').val().length <= 48 && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 22 && (newData.child('gender').val() === 'man' || newData.child('gender').val() === 'vrouw') && newData.child('sec').isNumber() && newData.child('sec').val() > 1 && newData.child('sec').val() < 10000 && newData.child('won').isNumber() && newData.child('won').val() >= 0 && newData.child('won').val() <= 40 && newData.child('fail').isNumber() && newData.child('fail').val() >= 0 && newData.child('fail').val() <= 40"
         }
       }
+    },
+    "sjoelen": {
+      ".read": true,
+      "$runId": {
+        ".write": "newData.exists() && (!data.exists() || newData.child('score').val() === data.child('score').val())",
+        ".validate": "newData.hasChildren(['id','name','score','sets']) && newData.child('id').isString() && newData.child('id').val().length <= 48 && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 22 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 148 && newData.child('sets').isNumber() && newData.child('sets').val() >= 0 && newData.child('sets').val() <= 7"
+      }
     }
   }
 }
