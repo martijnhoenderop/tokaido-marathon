@@ -235,7 +235,7 @@ body::before{
 }
 @keyframes prepPop{0%{transform:scale(.72);}65%{transform:scale(1.1);}100%{transform:scale(1);}}
 .prep-bar{width:100%;height:8px;background:var(--washi-d);border:1.5px solid var(--sumi);overflow:hidden;}
-.prep-bfill{height:100%;background:var(--verm);transition:width .08s linear;}
+.prep-bfill{width:100%;height:100%;background:var(--verm);transform-origin:left center;will-change:transform;}
 .help-list{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.4;}
 .help-item{background:#fffaf0;border:2px solid var(--sumi);border-left:5px solid var(--indigo);padding:8px 10px;}
 .help-item strong{display:block;color:var(--indigo);margin-bottom:2px;font-size:13.5px;}
@@ -693,8 +693,7 @@ body::before{
       const spr = Sprites.get('pine');
       ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
       if (spr) {
-        if (mood >= 3) { try { ctx.filter = 'brightness(0.72) saturate(0.68)'; } catch (_) {} }
-        else if (mood === 2) { try { ctx.filter = 'brightness(0.86) saturate(0.82)'; } catch (_) {} }
+        if (mood >= 3) ctx.globalAlpha = 0.84;
         const dh = 80, dw = dh * (spr.naturalWidth / spr.naturalHeight);
         ctx.drawImage(spr, -dw / 2, -dh + 4, dw, dh);
         ctx.restore();
@@ -713,10 +712,14 @@ body::before{
       const sprKey = (gender === 'man' ? 'man' : 'vrouw') + '_' + (mood >= 2 ? 'tired' : 'happy');
       const spr = Sprites.get(sprKey);
       ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-      if (ghost) ctx.globalAlpha = isWR ? 0.82 : 0.64;
+      if (ghost) ctx.globalAlpha = isWR ? 0.80 : 0.58;
 
       const bob = Math.abs(Math.sin(phase)) * (mood >= 2 ? 2.6 : 5.2);
-      // Ground shadow
+      // Ground shadow (+ subtle gold aura ring for WR ghost)
+      if (ghost && isWR) {
+        ctx.strokeStyle = PAL.ochreL; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(0, 2, 19, 5.2, 0, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.fillStyle = 'rgba(27,26,30,.24)';
       ctx.beginPath();
       ctx.ellipse(0, 2, 16 - bob * 0.45, 4.2 - bob * 0.12, 0, 0, Math.PI * 2);
@@ -741,13 +744,6 @@ body::before{
         const sqY = 1 - Math.cos(phase * 2) * (mood >= 2 ? 0.015 : 0.03);
         ctx.rotate(tilt);
         ctx.scale(sqX, sqY);
-        if (ghost) {
-          try {
-            ctx.filter = isWR ? 'sepia(0.38) saturate(1.35) brightness(1.04)' : 'saturate(0.38) contrast(0.92)';
-          } catch (_) {}
-        } else if (mood === 3) {
-          try { ctx.filter = 'saturate(0.75) brightness(0.92)'; } catch (_) {}
-        }
         const dh = 76;
         const dw = dh * (spr.naturalWidth / spr.naturalHeight);
         ctx.drawImage(spr, -dw * 0.5, -dh + 3, dw, dh);
@@ -846,7 +842,7 @@ body::before{
         ctx.save();
         ctx.translate(0, -cheer);
         ctx.scale(flip, 1);
-        if (mood >= 3) { try { ctx.filter = 'brightness(0.78) saturate(0.75)'; } catch (_) {} }
+        if (mood >= 3) ctx.globalAlpha = 0.86;
         const dh = 46, dw = dh * (spr.naturalWidth / spr.naturalHeight);
         ctx.drawImage(spr, -dw / 2, -dh + 2, dw, dh);
         ctx.restore();
@@ -875,26 +871,29 @@ body::before{
     },
     scene(canvas, st) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = canvas.getBoundingClientRect();
-      const W = Math.max(280, Math.floor(r.width || 600));
-      const H = Math.max(70, Math.floor(r.height || 200));
-      if (canvas.width !== W * dpr || canvas.height !== H * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+      const W = Math.max(280, Math.round(canvas.clientWidth || 600));
+      const H = Math.max(70, Math.round(canvas.clientHeight || 200));
+      const tw = Math.round(W * dpr), th = Math.round(H * dpr);
+      if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
       const ctx = canvas.getContext('2d');
       ctx.save(); ctx.scale(dpr, dpr);
-      const { progress = 0, mood = 0, gender = 'vrouw', name = 'Jij', ghosts = [], t = 0, isStart = false, isFin = false } = st;
+      const { progress = 0, mood = 0, gender = 'vrouw', name = 'Jij', ghosts = [], t = 0, isStart = false, isFin = false, scrollX, bgPan } = st;
       const compact = H < 115;
       const hor = H * (compact ? 0.62 : 0.56);
+      const pan = bgPan !== undefined ? bgPan : progress;
+      const worldX = scrollX !== undefined ? scrollX : (progress * 1200 + t * 52);
       const bgSpr = Sprites.get('fuji_bg');
 
       if (bgSpr) {
-        // Authentic Hiroshige Mount Fuji woodblock print panorama with gentle horizontal parallax
+        // Authentic Hiroshige Mount Fuji woodblock print panorama with smooth continuous parallax
         ctx.save();
         ctx.beginPath(); ctx.rect(0, 0, W, hor + 16); ctx.clip();
         const targetH = hor + 26;
         const aspect = bgSpr.naturalWidth / bgSpr.naturalHeight;
         const drawW = compact ? Math.max(W + 30, targetH * aspect) : Math.max(W + 64, targetH * aspect);
         const drawH = drawW / aspect;
-        const parX = -Math.min(Math.max(0, drawW - W), progress * (drawW - W) * 0.75 + (drawW - W) * 0.12);
+        const maxPan = Math.max(0, drawW - W);
+        const parX = -Math.min(maxPan, pan * maxPan * 0.78 + maxPan * 0.11);
         const parY = compact ? Math.max((hor + 16) - drawH, -drawH * 0.16) : Math.min(0, (hor + 16) - drawH);
         ctx.drawImage(bgSpr, parX, parY, drawW, drawH);
 
@@ -917,11 +916,11 @@ body::before{
         else if (mood === 2) { sky.addColorStop(0, '#445566'); sky.addColorStop(.55, '#8695a1'); sky.addColorStop(1, '#cfc8b8'); }
         else { sky.addColorStop(0, '#1c2633'); sky.addColorStop(.5, '#3b4b5c'); sky.addColorStop(1, '#6d7882'); }
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hor);
-        Art.fuji(ctx, W * .52 - progress * 38, hor + 6, compact ? Math.min(.52, H / 155) : Math.min(1.05, W / 720), mood);
+        Art.fuji(ctx, W * .52 - pan * 38, hor + 6, compact ? Math.min(.52, H / 155) : Math.min(1.05, W / 720), mood);
         ctx.fillStyle = mood >= 3 ? '#2c3d38' : mood === 2 ? '#4d6658' : '#578164';
         ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(0, hor + 6);
-        for (let x = 0; x <= W + 40; x += 40) ctx.lineTo(x, hor - 4 + Math.sin(x * .013 + progress * 6) * (compact ? 6 : 11));
+        for (let x = 0; x <= W + 40; x += 40) ctx.lineTo(x, hor - 4 + Math.sin(x * .013 + pan * 6) * (compact ? 6 : 11));
         ctx.lineTo(W, hor + 18); ctx.lineTo(0, hor + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
         const cCol = mood >= 3 ? '#505e6b' : mood === 2 ? '#b4bcc2' : PAL.washi;
         const cSh = (t * (mood >= 2 ? 15 : 7)) % (W + 200);
@@ -960,17 +959,23 @@ body::before{
       ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, rTop); ctx.lineTo(W, rTop); ctx.moveTo(0, rTop + rH); ctx.lineTo(W, rTop + rH); ctx.stroke();
 
-      const scPx = (progress * 1500 + t * 70) % 70;
+      // Seamless road center dashes: [14, 18] has exact period 32px, locked to ground speed worldX!
       ctx.strokeStyle = 'rgba(27,26,30,.28)'; ctx.setLineDash([14, 18]);
-      ctx.beginPath(); ctx.moveTo(-scPx, rTop + rH * .5); ctx.lineTo(W, rTop + rH * .5); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineDashOffset = ((worldX % 32) + 32) % 32;
+      ctx.beginPath(); ctx.moveTo(0, rTop + rH * .5); ctx.lineTo(W, rTop + rH * .5); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
 
-      const pOff = (progress * 1200 + t * 42) % 240;
-      for (let i = -1; i < Math.ceil(W / 240) + 2; i++) {
-        const bx = i * 240 - pOff;
+      // Seamless continuous world-space roadside scenery (stable tileIdx = zero Torii pop or spectator flip!)
+      const tileW = 240;
+      const firstTile = Math.floor(worldX / tileW) - 1;
+      const lastTile = firstTile + Math.ceil(W / tileW) + 3;
+      for (let tileIdx = firstTile; tileIdx <= lastTile; tileIdx++) {
+        const bx = tileIdx * tileW - worldX;
+        const seedBase = ((tileIdx * 3) % 997 + 997) % 997;
         Art.pine(ctx, bx + 36, rTop + 1, compact ? .62 : .84, mood);
-        Art.spectator(ctx, bx + 106, rTop + 4, Math.abs(i * 3 + 1), mood, t);
-        if (!compact) Art.spectator(ctx, bx + 138, rTop + 5, Math.abs(i * 3 + 2), mood, t);
-        if (i % 2 === 0) Art.torii(ctx, bx + 190, rTop + 1, compact ? .50 : .68, '歩');
+        Art.spectator(ctx, bx + 106, rTop + 4, seedBase + 1, mood, t);
+        if (!compact) Art.spectator(ctx, bx + 138, rTop + 5, seedBase + 2, mood, t);
+        if (((tileIdx % 2) + 2) % 2 === 0) Art.torii(ctx, bx + 190, rTop + 1, compact ? .50 : .68, '歩');
       }
       if (isStart) {
         const sx = W * .34;
@@ -986,7 +991,7 @@ body::before{
       const list = [];
       const rSc = compact ? .58 : .90;
       ghosts.slice(0, 25).forEach((g, idx) => {
-        const delta = (g.progress ?? progress) - progress;
+        const delta = g.rel !== undefined ? g.rel : ((g.progress ?? progress) - progress);
         const gx = isStart ? px - 16 - (idx % 6) * 16 - Math.floor(idx / 6) * 12 : px + delta * (W * 1.4);
         if (gx > -35 && gx < W + 35) {
           list.push({
@@ -1002,24 +1007,27 @@ body::before{
       list.forEach(rObj => Art.runner(ctx, rObj));
 
       if (mood === 0) {
-        for (let i = 0; i < 18; i++) {
-          const sx = ((i * 89 + t * (30 + (i % 4) * 6)) % (W + 30)) - 15;
-          const sy = ((i * 49 + t * (20 + (i % 3) * 5)) % (H + 20)) - 10;
+        const spanX = W + 36, spanY = H + 24;
+        for (let i = 0; i < 16; i++) {
+          const sx = (((i * 89 + t * (28 + (i % 4) * 5)) % spanX) + spanX) % spanX - 18;
+          const sy = (((i * 49 + t * (18 + (i % 3) * 4)) % spanY) + spanY) % spanY - 12;
           ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 1.8 + i);
           ctx.fillStyle = i % 2 ? PAL.sakura : PAL.sakuraL;
           ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
       } else if (mood === 2) {
         ctx.strokeStyle = 'rgba(244,236,218,.48)'; ctx.lineWidth = 1.5;
+        const wSpan = W + 140;
         for (let i = 0; i < 9; i++) {
-          const wx = W - (((i * 131 + t * 190) % (W + 140)) - 70), wy = 22 + (i * 25) % (H - 34);
+          const wx = W - ((((i * 131 + t * 190) % wSpan) + wSpan) % wSpan - 70), wy = 22 + (i * 25) % (H - 34);
           ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 42, wy + 4); ctx.stroke();
         }
       } else if (mood === 3) {
         ctx.strokeStyle = 'rgba(27,36,48,.56)'; ctx.lineWidth = 1.3;
-        for (let i = 0; i < 75; i++) {
-          const rx = ((i * 39 - t * 180) % (W + 100) + W + 100) % (W + 100) - 30;
-          const ry = ((i * 53 + t * 430) % (H + 70)) - 35;
+        const rSpanX = W + 100, rSpanY = H + 70;
+        for (let i = 0; i < 70; i++) {
+          const rx = (((i * 39 - t * 180) % rSpanX) + rSpanX) % rSpanX - 30;
+          const ry = (((i * 53 + t * 430) % rSpanY) + rSpanY) % rSpanY - 35;
           ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 12, ry + 30); ctx.stroke();
         }
       }
@@ -3168,6 +3176,7 @@ body::before{
   }
   function refreshStart() {
     const list = getSorted(S.diff), gc = Math.min(25, list.length);
+    S.heroGhosts = list.slice(0, 6).map((g, i) => ({ ...g, isWR: i === 0, rel: -0.06 - i * 0.03 }));
     $('pack-info').innerHTML = gc === 0
       ? `<strong>Eerste poging (${DIFFS[S.diff].l}):</strong> Je start helemaal alleen en zet het eerste Wereldrecord!`
       : `<strong>WR (${DIFFS[S.diff].l}):</strong> ${fmtT(list[0].sec)} (${esc(list[0].name)}) • <strong>${gc}</strong> tegenstander${gc === 1 ? '' : 's'} (max 25).`;
@@ -3240,7 +3249,7 @@ body::before{
     S.mgCtrl = ctrl;
 
     function clearPrep() {
-      if (prepTm) { clearInterval(prepTm); prepTm = null; }
+      if (prepTm) { cancelAnimationFrame(prepTm); prepTm = null; }
     }
     ctrl.onClean(clearPrep);
 
@@ -3291,23 +3300,23 @@ body::before{
       <h3 class="prep-title">${esc(def.title)}</h3>
       <div class="prep-inst">🎯 ${esc(instText)}</div>
       <div id="prep-num" class="prep-num">3</div>
-      <div class="prep-bar"><div id="prep-bfill" class="prep-bfill" style="width:100%"></div></div>
+      <div class="prep-bar"><div id="prep-bfill" class="prep-bfill" style="transform:scaleX(1)"></div></div>
       <button id="btn-prep-go" class="uk-btn uk-btn-g uk-btn-sm" type="button" style="width:100%;min-height:38px">Direct starten →</button>
     </div>`;
     ar.appendChild(prepEl);
     SFX.tick();
 
     let lastSec = 3;
+    const fillEl = $('prep-bfill');
+    const numEl = $('prep-num');
     $('btn-prep-go').onclick = beginActiveGame;
-    prepTm = setInterval(() => {
+    function prepTick(now) {
       if (ctrl.ended || started) { clearPrep(); return; }
-      const remMs = Math.max(0, prepDur - (performance.now() - prepStart));
+      const remMs = Math.max(0, prepDur - (now - prepStart));
       const sec = Math.ceil(remMs / 1000);
-      const fill = $('prep-bfill');
-      if (fill) fill.style.width = ((remMs / prepDur) * 100) + '%';
+      if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0, remMs / prepDur)})`;
       if (sec !== lastSec && sec >= 1) {
         lastSec = sec;
-        const numEl = $('prep-num');
         if (numEl) {
           numEl.textContent = String(sec);
           numEl.style.animation = 'none';
@@ -3317,8 +3326,10 @@ body::before{
         tmEl.textContent = sec + 's...';
         SFX.tick();
       }
-      if (remMs <= 0) beginActiveGame();
-    }, 50);
+      if (remMs <= 0) { beginActiveGame(); return; }
+      prepTm = requestAnimationFrame(prepTick);
+    }
+    prepTm = requestAnimationFrame(prepTick);
 
     $('btn-skip').onclick = () => { if (!ctrl.ended) endMg(false, 'Overgeslagen'); };
   }
@@ -4106,16 +4117,50 @@ body::before{
     CloudDB.sync();
 
     let last = performance.now();
+    const heroCv = $('heroCanvas'), prevManCv = $('prev-man'), prevVrouwCv = $('prev-vrouw');
+    const trackCv = $('trackCanvas'), finCv = $('finCanvas'), nameInEl = $('name-in');
     function frame(now) {
-      const dt = Math.min(.05, (now - last) / 1000); last = now; S.t += dt;
+      const dt = Math.min(.04, Math.max(.001, (now - last) / 1000)); last = now; S.t += dt;
       if (S.scr === 'start') {
-        Art.scene($('heroCanvas'), { progress: (S.t * .012) % 1, mood: 0, gender: S.gender, name: ($('name-in').value || '').trim() || 'Jij', ghosts: getSorted(S.diff).slice(0, 6).map((g, i) => ({ ...g, isWR: i === 0, progress: ((S.t * .012) % 1) - .06 - i * .03 })), t: S.t });
-        Art.preview($('prev-man'), 'man', S.t * 6);
-        Art.preview($('prev-vrouw'), 'vrouw', S.t * 6 + 1);
+        const nm = (nameInEl && nameInEl.value ? nameInEl.value.trim() : '') || 'Jij';
+        Art.scene(heroCv, {
+          progress: 0,
+          scrollX: S.t * 58,
+          bgPan: 0.5 - 0.5 * Math.cos(S.t * 0.08),
+          mood: 0,
+          gender: S.gender,
+          name: nm,
+          ghosts: S.heroGhosts || [],
+          t: S.t
+        });
+        Art.preview(prevManCv, 'man', S.t * 6);
+        Art.preview(prevVrouwCv, 'vrouw', S.t * 6 + 1);
       } else if (S.scr === 'track') {
-        Art.scene($('trackCanvas'), { progress: S.idx / (S.q.length || 10), mood: moodLvl(), gender: S.gender, name: S.name, ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })), t: S.t, isStart: S.idx === 0, isFin: S.idx >= S.q.length });
+        const pr = S.idx / (S.q.length || 10);
+        Art.scene(trackCv, {
+          progress: pr,
+          scrollX: pr * 1200 + S.t * 52,
+          bgPan: pr,
+          mood: moodLvl(),
+          gender: S.gender,
+          name: S.name,
+          ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })),
+          t: S.t,
+          isStart: S.idx === 0,
+          isFin: S.idx >= S.q.length
+        });
       } else if (S.scr === 'fin') {
-        Art.scene($('finCanvas'), { progress: 1, mood: 0, gender: S.gender, name: S.name, ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })), t: S.t, isFin: true });
+        Art.scene(finCv, {
+          progress: 1,
+          scrollX: 1200 + S.t * 48,
+          bgPan: 1,
+          mood: 0,
+          gender: S.gender,
+          name: S.name,
+          ghosts: S.ghosts.map(g => ({ ...g, progress: ghostProg(g, S.sec) })),
+          t: S.t,
+          isFin: true
+        });
       }
       requestAnimationFrame(frame);
     }
