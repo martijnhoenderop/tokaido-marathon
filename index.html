@@ -610,6 +610,38 @@ body::before{
     { label: 'Noodweer!', wx: 'Hiroshige-stortbui & onweer', q: 'Plensbui! Bijt door en vecht je terug in de race!' }
   ];
 
+  // --- Generated Ukiyo-e Woodblock Sprite Atlas (WebP + graceful fallback) ---
+  const Sprites = (() => {
+    const KEYS = [
+      'vrouw_happy', 'vrouw_tired', 'man_happy', 'man_tired',
+      'fuji_bg', 'torii', 'pine', 'spectator',
+      'puck_0', 'puck_1', 'puck_2', 'puck_3', 'sjoel_inlay'
+    ];
+    const REMOTE_BASE = 'https://martijnhoenderop.github.io/tokaido-marathon/assets/sprites/';
+    const map = {};
+    if (typeof Image !== 'undefined') {
+      KEYS.forEach(k => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onerror = () => {
+          if (!img._triedRemote) {
+            img._triedRemote = true;
+            img.src = REMOTE_BASE + k + '.webp';
+          }
+        };
+        img.src = 'assets/sprites/' + k + '.webp';
+        map[k] = img;
+      });
+    }
+    return {
+      keys: KEYS,
+      get(k) {
+        const im = map[k];
+        return (im && im.complete && im.naturalWidth > 0) ? im : null;
+      }
+    };
+  })();
+
   const Art = {
     cloud(ctx, x, y, w, h, fill) {
       ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5;
@@ -635,7 +667,18 @@ body::before{
       ctx.restore();
     },
     torii(ctx, x, y, sc = 1, ch = '走') {
+      const spr = Sprites.get('torii');
       ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      if (spr) {
+        const dw = 106, dh = dw * (spr.naturalHeight / spr.naturalWidth);
+        ctx.drawImage(spr, -dw / 2, -dh + 3, dw, dh);
+        // Dynamic Edo kanji on the Torii center lacquer plaque
+        ctx.fillStyle = PAL.ochreL; ctx.font = 'bold 9.5px serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ch, 0, -dh * 0.72);
+        ctx.restore();
+        return;
+      }
       ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
       ctx.fillRect(-32, -74, 9, 74); ctx.strokeRect(-32, -74, 9, 74);
       ctx.fillRect(23, -74, 9, 74); ctx.strokeRect(23, -74, 9, 74);
@@ -647,7 +690,17 @@ body::before{
       ctx.fillText(ch, 0, -59); ctx.restore();
     },
     pine(ctx, x, y, sc = 1, mood = 0) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.7;
+      const spr = Sprites.get('pine');
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      if (spr) {
+        if (mood >= 3) { try { ctx.filter = 'brightness(0.72) saturate(0.68)'; } catch (_) {} }
+        else if (mood === 2) { try { ctx.filter = 'brightness(0.86) saturate(0.82)'; } catch (_) {} }
+        const dh = 80, dw = dh * (spr.naturalWidth / spr.naturalHeight);
+        ctx.drawImage(spr, -dw / 2, -dh + 4, dw, dh);
+        ctx.restore();
+        return;
+      }
+      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.7;
       ctx.fillStyle = '#5f4633'; ctx.fillRect(-4, -44, 8, 44); ctx.strokeRect(-4, -44, 8, 44);
       ctx.fillStyle = mood >= 3 ? '#253d31' : mood === 2 ? '#2e513e' : PAL.pine;
       [[-13, -40, 17, 8], [14, -46, 17, 8], [0, -57, 20, 10]].forEach(([cx, cy, rx, ry]) => {
@@ -657,93 +710,155 @@ body::before{
     },
     runner(ctx, o) {
       const { x, y, sc = 1, gender = 'vrouw', phase = 0, mood = 0, ghost = false, col = null, label = '', isWR = false } = o;
+      const sprKey = (gender === 'man' ? 'man' : 'vrouw') + '_' + (mood >= 2 ? 'tired' : 'happy');
+      const spr = Sprites.get(sprKey);
       ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-      if (ghost) ctx.globalAlpha = 0.62;
-      const slump = mood === 3 ? 0.16 : mood === 2 ? 0.07 : 0;
-      const bob = Math.abs(Math.sin(phase)) * (mood === 3 ? 2.5 : 5);
-      const leg = Math.sin(phase) * (mood === 3 ? 10 : 16);
-      const arm = -Math.sin(phase) * (mood === 3 ? 7 : 13);
-      ctx.fillStyle = 'rgba(27,26,30,.22)'; ctx.beginPath(); ctx.ellipse(0, 2, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.translate(0, -bob); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      // Back leg + shoe
-      ctx.beginPath(); ctx.moveTo(-2, -23); ctx.lineTo(-2 - leg * .7, -10); ctx.lineTo(-5 - leg, -2);
-      ctx.strokeStyle = PAL.skinS; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.fillStyle = ghost ? '#6d7f91' : PAL.verm;
-      ctx.beginPath(); ctx.ellipse(-2 - leg, -1, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.rotate(slump);
-      // Torso
-      ctx.fillStyle = col || (gender === 'man' ? PAL.indigo : PAL.verm);
-      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-9, -46); ctx.lineTo(10, -46); ctx.lineTo(11, -24); ctx.lineTo(-9, -24); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      // Bib
-      ctx.fillStyle = PAL.washi; ctx.fillRect(-5, -40, 12, 10); ctx.strokeRect(-5, -40, 12, 10);
-      ctx.fillStyle = PAL.sumi; ctx.font = 'bold 6.5px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(isWR ? 'WR' : '42K', 1, -33);
-      // Shorts
-      ctx.fillStyle = ghost ? '#4e5d6c' : PAL.sumi; ctx.fillRect(-9, -25, 20, 8); ctx.strokeRect(-9, -25, 20, 8);
-      // Front leg + shoe
-      ctx.beginPath(); ctx.moveTo(3, -21); ctx.lineTo(4 + leg * .7, -10); ctx.lineTo(2 + leg, -2);
-      ctx.strokeStyle = PAL.skin; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.fillStyle = ghost ? '#7c8fa1' : PAL.ochre;
-      ctx.beginPath(); ctx.ellipse(5 + leg, -1, 7.5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Head & hair
-      const hx = 2, hy = -56;
-      ctx.fillStyle = PAL.skin; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = PAL.sumi;
-      ctx.beginPath(); ctx.arc(hx - 1, hy - 3, 10.8, Math.PI * .88, Math.PI * 2.06); ctx.fill();
-      if (gender === 'vrouw') {
-        ctx.beginPath(); ctx.moveTo(hx - 9, hy - 5);
-        ctx.quadraticCurveTo(hx - 21, hy - 7 + Math.sin(phase) * 4, hx - 23, hy + 4);
-        ctx.quadraticCurveTo(hx - 14, hy + 4, hx - 8, hy - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx - 10, hy - 6, 2.8, 0, Math.PI * 2); ctx.fill();
+      if (ghost) ctx.globalAlpha = isWR ? 0.82 : 0.64;
+
+      const bob = Math.abs(Math.sin(phase)) * (mood >= 2 ? 2.6 : 5.2);
+      // Ground shadow
+      ctx.fillStyle = 'rgba(27,26,30,.24)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 16 - bob * 0.45, 4.2 - bob * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (spr) {
+        // Subtle washi dust puffs when striding briskly
+        if (!ghost && mood <= 1 && Math.abs(Math.sin(phase)) > 0.72) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(244,236,218,.52)';
+          ctx.strokeStyle = 'rgba(27,26,30,.22)';
+          ctx.lineWidth = 1;
+          const dOff = (Math.sin(phase * 2) * 3);
+          ctx.beginPath(); ctx.arc(-22 - dOff, -2, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-29 - dOff, -5, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(0, -bob);
+        const tilt = Math.sin(phase) * (mood >= 2 ? 0.032 : 0.062) + (mood === 3 ? 0.045 : 0);
+        const sqX = 1 + Math.cos(phase * 2) * (mood >= 2 ? 0.015 : 0.03);
+        const sqY = 1 - Math.cos(phase * 2) * (mood >= 2 ? 0.015 : 0.03);
+        ctx.rotate(tilt);
+        ctx.scale(sqX, sqY);
+        if (ghost) {
+          try {
+            ctx.filter = isWR ? 'sepia(0.38) saturate(1.35) brightness(1.04)' : 'saturate(0.38) contrast(0.92)';
+          } catch (_) {}
+        } else if (mood === 3) {
+          try { ctx.filter = 'saturate(0.75) brightness(0.92)'; } catch (_) {}
+        }
+        const dh = 76;
+        const dw = dh * (spr.naturalWidth / spr.naturalHeight);
+        ctx.drawImage(spr, -dw * 0.5, -dh + 3, dw, dh);
+        ctx.restore();
+
+        // Festive golden sun-sparkle when on WR pace (mood 0)
+        if (!ghost && mood === 0) {
+          ctx.save();
+          const spA = 0.65 + Math.sin(phase * 2.4) * 0.35;
+          ctx.globalAlpha = spA;
+          ctx.fillStyle = PAL.ochreL;
+          ctx.strokeStyle = PAL.sumi;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(20, -68 - bob * 0.5, 3.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
       } else {
-        ctx.beginPath(); ctx.moveTo(hx - 10, hy - 5); ctx.lineTo(hx - 15, hy - 9); ctx.lineTo(hx - 8, hy - 10); ctx.closePath(); ctx.fill();
+        // Procedural ukiyo-e fallback before WebP sprite decodes or in headless tests
+        const slump = mood === 3 ? 0.16 : mood === 2 ? 0.07 : 0;
+        const leg = Math.sin(phase) * (mood === 3 ? 10 : 16);
+        const arm = -Math.sin(phase) * (mood === 3 ? 7 : 13);
+        ctx.translate(0, -bob); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-2, -23); ctx.lineTo(-2 - leg * .7, -10); ctx.lineTo(-5 - leg, -2);
+        ctx.strokeStyle = PAL.skinS; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = ghost ? '#6d7f91' : PAL.verm;
+        ctx.beginPath(); ctx.ellipse(-2 - leg, -1, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.rotate(slump);
+        ctx.fillStyle = col || (gender === 'man' ? PAL.indigo : PAL.verm);
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-9, -46); ctx.lineTo(10, -46); ctx.lineTo(11, -24); ctx.lineTo(-9, -24); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.washi; ctx.fillRect(-5, -40, 12, 10); ctx.strokeRect(-5, -40, 12, 10);
+        ctx.fillStyle = PAL.sumi; ctx.font = 'bold 6.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(isWR ? 'WR' : '42K', 1, -33);
+        ctx.fillStyle = ghost ? '#4e5d6c' : PAL.sumi; ctx.fillRect(-9, -25, 20, 8); ctx.strokeRect(-9, -25, 20, 8);
+        ctx.beginPath(); ctx.moveTo(3, -21); ctx.lineTo(4 + leg * .7, -10); ctx.lineTo(2 + leg, -2);
+        ctx.strokeStyle = PAL.skin; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = ghost ? '#7c8fa1' : PAL.ochre;
+        ctx.beginPath(); ctx.ellipse(5 + leg, -1, 7.5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const hx = 2, hy = -56;
+        ctx.fillStyle = PAL.skin; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.sumi;
+        ctx.beginPath(); ctx.arc(hx - 1, hy - 3, 10.8, Math.PI * .88, Math.PI * 2.06); ctx.fill();
+        if (gender === 'vrouw') {
+          ctx.beginPath(); ctx.moveTo(hx - 9, hy - 5);
+          ctx.quadraticCurveTo(hx - 21, hy - 7 + Math.sin(phase) * 4, hx - 23, hy + 4);
+          ctx.quadraticCurveTo(hx - 14, hy + 4, hx - 8, hy - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx - 10, hy - 6, 2.8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.moveTo(hx - 10, hy - 5); ctx.lineTo(hx - 15, hy - 9); ctx.lineTo(hx - 8, hy - 10); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = isWR ? PAL.ochreL : PAL.washi; ctx.fillRect(hx - 10, hy - 8, 20, 4); ctx.strokeRect(hx - 10, hy - 8, 20, 4);
+        ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx + 5, hy - 6, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = PAL.sumi; ctx.fillStyle = PAL.sumi; ctx.lineWidth = 1.5;
+        if (mood === 0) {
+          ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 2.1, Math.PI, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 3.4, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
+        } else if (mood === 1) {
+          ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 2.6, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+        } else if (mood === 2) {
+          ctx.beginPath(); ctx.moveTo(hx + 2, hy - 4); ctx.lineTo(hx + 8, hy - 2.5); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx + 5, hy - .5, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(hx + 2.5, hy + 5); ctx.lineTo(hx + 8, hy + 4.3); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(hx + 2, hy - 2.2); ctx.lineTo(hx + 8.5, hy - 4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(hx + 3, hy - .4); ctx.lineTo(hx + 7.5, hy - .4); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx + 5.5, hy + 7.2, 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(-2, -41); ctx.lineTo(-4 - arm * .75, -30); ctx.lineTo(4 - arm, -26);
+        ctx.strokeStyle = PAL.skin; ctx.lineWidth = 5; ctx.stroke();
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
       }
-      // Hachimaki headband
-      ctx.fillStyle = isWR ? PAL.ochreL : PAL.washi; ctx.fillRect(hx - 10, hy - 8, 20, 4); ctx.strokeRect(hx - 10, hy - 8, 20, 4);
-      ctx.fillStyle = PAL.verm; ctx.beginPath(); ctx.arc(hx + 5, hy - 6, 1.7, 0, Math.PI * 2); ctx.fill();
-      // Expressive face (0 happy, 1 good, 2 worried, 3 sad/storm)
-      ctx.strokeStyle = PAL.sumi; ctx.fillStyle = PAL.sumi; ctx.lineWidth = 1.5;
-      if (mood === 0) {
-        ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 2.1, Math.PI, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 3.4, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
-        if (!ghost) { ctx.fillStyle = PAL.ochreL; ctx.beginPath(); ctx.arc(hx + 15, hy - 12, 2.8, 0, Math.PI * 2); ctx.fill(); }
-      } else if (mood === 1) {
-        ctx.beginPath(); ctx.arc(hx + 5, hy - 1, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(hx + 5, hy + 3.2, 2.6, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
-      } else if (mood === 2) {
-        ctx.beginPath(); ctx.moveTo(hx + 2, hy - 4); ctx.lineTo(hx + 8, hy - 2.5); ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx + 5, hy - .5, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(hx + 2.5, hy + 5); ctx.lineTo(hx + 8, hy + 4.3); ctx.stroke();
-        ctx.fillStyle = '#7fc4e8'; ctx.beginPath(); ctx.arc(hx - 3, hy - 1, 2, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.moveTo(hx + 2, hy - 2.2); ctx.lineTo(hx + 8.5, hy - 4); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(hx + 3, hy - .4); ctx.lineTo(hx + 7.5, hy - .4); ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx + 5.5, hy + 7.2, 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-        ctx.fillStyle = '#6db6df'; ctx.beginPath(); ctx.ellipse(hx - 3, hy + 1, 2, 3.2, .2, 0, Math.PI * 2); ctx.fill();
-      }
-      // Front arm
-      ctx.beginPath(); ctx.moveTo(-2, -41); ctx.lineTo(-4 - arm * .75, -30); ctx.lineTo(4 - arm, -26);
-      ctx.strokeStyle = PAL.skin; ctx.lineWidth = 5; ctx.stroke();
-      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.restore();
+
       if (label) {
-        ctx.globalAlpha = ghost ? .88 : 1;
+        ctx.globalAlpha = ghost ? .9 : 1;
         ctx.font = 'bold 10px serif';
         const tw = ctx.measureText(label).width + 10;
         ctx.fillStyle = isWR ? PAL.verm : ghost ? 'rgba(244,236,218,.92)' : PAL.indigo;
         ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.2;
-        ctx.fillRect(-tw / 2, -84, tw, 15); ctx.strokeRect(-tw / 2, -84, tw, 15);
+        ctx.fillRect(-tw / 2, -92, tw, 15); ctx.strokeRect(-tw / 2, -92, tw, 15);
         ctx.fillStyle = isWR || !ghost ? PAL.washi : PAL.sumi;
-        ctx.textAlign = 'center'; ctx.fillText(label, 0, -73);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(label, 0, -81);
       }
       ctx.restore();
     },
     spectator(ctx, x, y, seed, mood, t) {
+      const spr = Sprites.get('spectator');
       ctx.save(); ctx.translate(x, y);
+      if (spr) {
+        const cheer = mood <= 1 ? Math.abs(Math.sin(t * 6.5 + seed)) * 3.5 : 0;
+        const flip = seed % 2 === 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(0, -cheer);
+        ctx.scale(flip, 1);
+        if (mood >= 3) { try { ctx.filter = 'brightness(0.78) saturate(0.75)'; } catch (_) {} }
+        const dh = 46, dw = dh * (spr.naturalWidth / spr.naturalHeight);
+        ctx.drawImage(spr, -dw / 2, -dh + 2, dw, dh);
+        ctx.restore();
+        if (mood >= 3) {
+          // Traditional Japanese wagasa oil-paper umbrella in heavy rain
+          ctx.fillStyle = seed % 2 === 0 ? PAL.verm : PAL.indigo;
+          ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-16, -42); ctx.quadraticCurveTo(0, -55, 16, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
       const cols = [PAL.indigo, PAL.verm, PAL.pine, PAL.ochre, '#6b496e'];
       ctx.fillStyle = cols[seed % cols.length]; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-5, -22); ctx.lineTo(5, -22); ctx.lineTo(7, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -769,42 +884,76 @@ body::before{
       const { progress = 0, mood = 0, gender = 'vrouw', name = 'Jij', ghosts = [], t = 0, isStart = false, isFin = false } = st;
       const compact = H < 115;
       const hor = H * (compact ? 0.62 : 0.56);
-      const sky = ctx.createLinearGradient(0, 0, 0, hor);
-      if (mood === 0) { sky.addColorStop(0, '#1e4b75'); sky.addColorStop(.42, '#5f96b8'); sky.addColorStop(.82, '#f5d9a6'); sky.addColorStop(1, PAL.washi); }
-      else if (mood === 1) { sky.addColorStop(0, '#2a5882'); sky.addColorStop(.5, '#7ea8bf'); sky.addColorStop(1, '#efe4cc'); }
-      else if (mood === 2) { sky.addColorStop(0, '#445566'); sky.addColorStop(.55, '#8695a1'); sky.addColorStop(1, '#cfc8b8'); }
-      else { sky.addColorStop(0, '#1c2633'); sky.addColorStop(.5, '#3b4b5c'); sky.addColorStop(1, '#6d7882'); }
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hor);
+      const bgSpr = Sprites.get('fuji_bg');
+
+      if (bgSpr) {
+        // Authentic Hiroshige Mount Fuji woodblock print panorama with gentle horizontal parallax
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, W, hor + 16); ctx.clip();
+        const targetH = hor + 26;
+        const aspect = bgSpr.naturalWidth / bgSpr.naturalHeight;
+        const drawW = compact ? Math.max(W + 30, targetH * aspect) : Math.max(W + 64, targetH * aspect);
+        const drawH = drawW / aspect;
+        const parX = -Math.min(Math.max(0, drawW - W), progress * (drawW - W) * 0.75 + (drawW - W) * 0.12);
+        const parY = compact ? Math.max((hor + 16) - drawH, -drawH * 0.16) : Math.min(0, (hor + 16) - drawH);
+        ctx.drawImage(bgSpr, parX, parY, drawW, drawH);
+
+        // Dynamic weather / mood bokashi glaze over the woodblock print
+        if (mood === 0) {
+          const warm = ctx.createLinearGradient(0, 0, 0, hor);
+          warm.addColorStop(0, 'rgba(255,215,120,.10)');
+          warm.addColorStop(1, 'rgba(244,236,218,.12)');
+          ctx.fillStyle = warm; ctx.fillRect(0, 0, W, hor + 16);
+        } else if (mood === 2) {
+          ctx.fillStyle = 'rgba(62,78,94,.36)'; ctx.fillRect(0, 0, W, hor + 16);
+        } else if (mood === 3) {
+          ctx.fillStyle = 'rgba(20,30,44,.62)'; ctx.fillRect(0, 0, W, hor + 16);
+        }
+        ctx.restore();
+      } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, hor);
+        if (mood === 0) { sky.addColorStop(0, '#1e4b75'); sky.addColorStop(.42, '#5f96b8'); sky.addColorStop(.82, '#f5d9a6'); sky.addColorStop(1, PAL.washi); }
+        else if (mood === 1) { sky.addColorStop(0, '#2a5882'); sky.addColorStop(.5, '#7ea8bf'); sky.addColorStop(1, '#efe4cc'); }
+        else if (mood === 2) { sky.addColorStop(0, '#445566'); sky.addColorStop(.55, '#8695a1'); sky.addColorStop(1, '#cfc8b8'); }
+        else { sky.addColorStop(0, '#1c2633'); sky.addColorStop(.5, '#3b4b5c'); sky.addColorStop(1, '#6d7882'); }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hor);
+        Art.fuji(ctx, W * .52 - progress * 38, hor + 6, compact ? Math.min(.52, H / 155) : Math.min(1.05, W / 720), mood);
+        ctx.fillStyle = mood >= 3 ? '#2c3d38' : mood === 2 ? '#4d6658' : '#578164';
+        ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(0, hor + 6);
+        for (let x = 0; x <= W + 40; x += 40) ctx.lineTo(x, hor - 4 + Math.sin(x * .013 + progress * 6) * (compact ? 6 : 11));
+        ctx.lineTo(W, hor + 18); ctx.lineTo(0, hor + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const cCol = mood >= 3 ? '#505e6b' : mood === 2 ? '#b4bcc2' : PAL.washi;
+        const cSh = (t * (mood >= 2 ? 15 : 7)) % (W + 200);
+        if (!compact) Art.cloud(ctx, W - cSh, 16, 130, 18, cCol);
+      }
 
       if (mood === 0) {
-        const sx = W * .78, sy = hor * .42;
+        const sx = W * .82, sy = hor * .36;
         ctx.save(); ctx.translate(sx, sy);
         for (let i = 0; i < 12; i++) {
           const a = (i / 12) * Math.PI * 2 + t * .08;
-          ctx.fillStyle = 'rgba(235,191,101,.16)';
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, W * .9, a, a + .14); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(235,191,101,.14)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, W * .85, a, a + .13); ctx.closePath(); ctx.fill();
         }
-        ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, compact ? 13 : 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-      } else if (mood === 1) {
+        ctx.fillStyle = PAL.verm; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, compact ? 11 : 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      } else if (mood === 1 && !bgSpr) {
         ctx.fillStyle = PAL.ochreL; ctx.beginPath(); ctx.arc(W * .8, hor * .36, compact ? 11 : 17, 0, Math.PI * 2); ctx.fill();
       } else if (mood === 3 && Math.sin(t * 5.2) > 0.96) {
         ctx.fillStyle = 'rgba(244,240,224,.36)'; ctx.fillRect(0, 0, W, hor);
       }
 
-      Art.fuji(ctx, W * .52 - progress * 38, hor + 6, compact ? Math.min(.52, H / 155) : Math.min(1.05, W / 720), mood);
-      ctx.fillStyle = mood >= 3 ? '#2c3d38' : mood === 2 ? '#4d6658' : '#578164';
-      ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(0, hor + 6);
-      for (let x = 0; x <= W + 40; x += 40) ctx.lineTo(x, hor - 4 + Math.sin(x * .013 + progress * 6) * (compact ? 6 : 11));
-      ctx.lineTo(W, hor + 18); ctx.lineTo(0, hor + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      const cCol = mood >= 3 ? '#505e6b' : mood === 2 ? '#b4bcc2' : PAL.washi;
-      const cSh = (t * (mood >= 2 ? 15 : 7)) % (W + 200);
-      if (!compact) Art.cloud(ctx, W - cSh, 16, 130, 18, cCol);
-
-      ctx.fillStyle = mood >= 3 ? '#3b4a3d' : mood === 2 ? '#6e7f5f' : '#89a369';
+      // Meadow verge & Tōkaidō roadbed
+      const grassGrad = ctx.createLinearGradient(0, hor, 0, H);
+      if (mood >= 3) { grassGrad.addColorStop(0, '#364538'); grassGrad.addColorStop(1, '#2a362c'); }
+      else if (mood === 2) { grassGrad.addColorStop(0, '#6a7b5b'); grassGrad.addColorStop(1, '#58694a'); }
+      else { grassGrad.addColorStop(0, '#8ca56b'); grassGrad.addColorStop(1, '#6f8b52'); }
+      ctx.fillStyle = grassGrad;
       ctx.fillRect(0, hor, W, H - hor);
+      ctx.strokeStyle = 'rgba(27,26,30,.45)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, hor); ctx.lineTo(W, hor); ctx.stroke();
+
       const rTop = hor + (compact ? 6 : 18), rH = Math.max(18, H - rTop - (compact ? 4 : 10));
       ctx.fillStyle = mood >= 3 ? '#8d877a' : mood === 2 ? '#bfb59d' : PAL.road;
       ctx.fillRect(0, rTop, W, rH);
@@ -815,40 +964,40 @@ body::before{
       ctx.strokeStyle = 'rgba(27,26,30,.28)'; ctx.setLineDash([14, 18]);
       ctx.beginPath(); ctx.moveTo(-scPx, rTop + rH * .5); ctx.lineTo(W, rTop + rH * .5); ctx.stroke(); ctx.setLineDash([]);
 
-      const pOff = (progress * 1200 + t * 42) % 230;
-      for (let i = -1; i < Math.ceil(W / 230) + 2; i++) {
-        const bx = i * 230 - pOff;
-        Art.pine(ctx, bx + 34, rTop - 1, .78, mood);
-        Art.spectator(ctx, bx + 100, rTop + 2, Math.abs(i * 3 + 1), mood, t);
-        Art.spectator(ctx, bx + 126, rTop + 3, Math.abs(i * 3 + 2), mood, t);
-        if (i % 2 === 0) Art.torii(ctx, bx + 180, rTop - 1, .62, '歩');
+      const pOff = (progress * 1200 + t * 42) % 240;
+      for (let i = -1; i < Math.ceil(W / 240) + 2; i++) {
+        const bx = i * 240 - pOff;
+        Art.pine(ctx, bx + 36, rTop + 1, compact ? .62 : .84, mood);
+        Art.spectator(ctx, bx + 106, rTop + 4, Math.abs(i * 3 + 1), mood, t);
+        if (!compact) Art.spectator(ctx, bx + 138, rTop + 5, Math.abs(i * 3 + 2), mood, t);
+        if (i % 2 === 0) Art.torii(ctx, bx + 190, rTop + 1, compact ? .50 : .68, '歩');
       }
       if (isStart) {
         const sx = W * .34;
         ctx.fillStyle = PAL.washi; ctx.fillRect(sx - 5, rTop + 2, 10, rH - 4); ctx.strokeRect(sx - 5, rTop + 2, 10, rH - 4);
-        Art.torii(ctx, sx, rTop + 3, .82, '始');
+        Art.torii(ctx, sx, rTop + 4, compact ? .68 : .90, '始');
       } else if (isFin) {
-        const fx = W * .72; Art.torii(ctx, fx, rTop + 5, .92, '完');
+        const fx = W * .72; Art.torii(ctx, fx, rTop + 5, compact ? .74 : .96, '完');
         ctx.strokeStyle = PAL.verm; ctx.lineWidth = 4.5;
         ctx.beginPath(); ctx.moveTo(fx, rTop + 18); ctx.lineTo(fx, rTop + rH - 4); ctx.stroke();
       }
 
       const px = isStart ? W * .28 : isFin ? W * .72 : W * .44;
       const list = [];
-      const rSc = compact ? .56 : .88;
+      const rSc = compact ? .58 : .90;
       ghosts.slice(0, 25).forEach((g, idx) => {
         const delta = (g.progress ?? progress) - progress;
         const gx = isStart ? px - 16 - (idx % 6) * 16 - Math.floor(idx / 6) * 12 : px + delta * (W * 1.4);
         if (gx > -35 && gx < W + 35) {
           list.push({
             x: gx, y: rTop + (compact ? 10 : 18) + ((idx * 31) % Math.max(12, Math.floor(rH - (compact ? 12 : 26)))),
-            sc: compact ? .46 : .68, gender: g.gender || 'man', phase: t * 9 + idx * 1.5,
+            sc: compact ? .48 : .70, gender: g.gender || 'man', phase: t * 9 + idx * 1.5,
             mood: g.isWR ? 0 : 1, ghost: true, col: g.isWR ? PAL.ochre : idx % 2 === 0 ? '#50728f' : '#965c55',
             label: compact ? '' : (g.isWR ? `WR:${g.name}` : idx < 2 ? g.name : ''), isWR: !!g.isWR
           });
         }
       });
-      list.push({ x: px, y: rTop + rH * (compact ? .82 : .64), sc: rSc, gender, phase: t * (mood === 3 ? 7 : 10.5), mood, ghost: false, label: compact ? '' : (name || 'Jij') });
+      list.push({ x: px, y: rTop + rH * (compact ? .82 : .66), sc: rSc, gender, phase: t * (mood === 3 ? 7 : 10.5), mood, ghost: false, label: compact ? '' : (name || 'Jij') });
       list.sort((a, b) => a.y - b.y);
       list.forEach(rObj => Art.runner(ctx, rObj));
 
@@ -892,7 +1041,12 @@ body::before{
       if (canvas.width !== 64 * dpr) { canvas.width = 64 * dpr; canvas.height = 68 * dpr; }
       const ctx = canvas.getContext('2d');
       ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, 64, 68);
-      Art.runner(ctx, { x: 34, y: 63, sc: .82, gender, phase, mood: 0 });
+      // Warm Edo circular sun-medallion backdrop behind character sprite
+      ctx.fillStyle = gender === 'vrouw' ? 'rgba(199,60,42,.13)' : 'rgba(30,66,102,.13)';
+      ctx.strokeStyle = gender === 'vrouw' ? 'rgba(199,60,42,.38)' : 'rgba(30,66,102,.38)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(32, 34, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      Art.runner(ctx, { x: 32, y: 64, sc: .78, gender, phase, mood: 0 });
       ctx.restore();
     }
   };
@@ -3372,6 +3526,9 @@ body::before{
         y: LAUNCH_Y,
         vx: clampedVx,
         vy: clampedVy,
+        rot: 0,
+        spin: (clampedVx * 0.008) + ((idx % 2 ? 1 : -1) * 0.35),
+        sprIdx: idx % 4,
         locked: false,
         scoredSound: false,
         col: PUCK_COLS[idx % PUCK_COLS.length],
@@ -3399,7 +3556,9 @@ body::before{
           const pFric = p.y < GATE_Y - R * 0.55 ? Math.pow(0.08, sdt) : fric;
           p.vx *= pFric;
           p.vy *= pFric;
-          if (Math.hypot(p.vx, p.vy) < 14) { p.vx = 0; p.vy = 0; }
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd > 14) p.rot = (p.rot || 0) + (p.spin || 0) * sdt * Math.min(1.5, spd / 260);
+          if (spd < 14) { p.vx = 0; p.vy = 0; }
 
           // Outer wooden rails (cushioned back wall inside pockets so scored pucks don't bounce back out)
           if (p.x < LEFT + R) { p.x = LEFT + R; p.vx = Math.abs(p.vx) * 0.72; if (Math.abs(p.vx) > 40) SFX.clack(); }
@@ -3511,7 +3670,9 @@ body::before{
           pucks.push({
             x: gx + (col === 0 ? -12 : 12),
             y: TOP + 16 + row * 12,
-            vx: 0, vy: 0, locked: true, scoredSound: true,
+            vx: 0, vy: 0, rot: 0, spin: 0,
+            sprIdx: (g + k) % 4,
+            locked: true, scoredSound: true,
             col: PUCK_COLS[(g + k) % PUCK_COLS.length],
             kanji: KANJI[(g + k) % KANJI.length]
           });
@@ -3566,7 +3727,7 @@ body::before{
         </div>
       </div>`;
       $('btn-sj-save').onclick = () => {
-        const n2 = ($('sj-name-in').value || '').trim();
+        const n2 = ($('sj-name-in').value || '').trim().slice(0, 22);
         if (!n2 || !savedId) return;
         S.name = n2; if ($('name-in')) $('name-in').value = n2; Store.set('ukiyoe_name', n2);
         CloudDB.renameSjoel(savedId, n2);
@@ -3582,19 +3743,26 @@ body::before{
       };
     }
 
-    function drawPuck(ctx, x, y, col, kanji, ghost = false) {
+    function drawPuck(ctx, x, y, col, kanji, ghost = false, sprIdx = 0, rot = 0) {
+      const spr = Sprites.get('puck_' + (sprIdx % 4));
       ctx.save();
-      if (ghost) ctx.globalAlpha = 0.85;
-      // Subtle wood shadow
-      ctx.fillStyle = 'rgba(27,26,30,.24)';
-      ctx.beginPath(); ctx.arc(x + 2, y + 3, R, 0, Math.PI * 2); ctx.fill();
-      // Lacquer wooden disc
+      if (ghost) ctx.globalAlpha = 0.88;
+      // Subtle wood drop shadow
+      ctx.fillStyle = 'rgba(27,26,30,.28)';
+      ctx.beginPath(); ctx.arc(x + 2, y + 3.2, R, 0, Math.PI * 2); ctx.fill();
+      if (spr) {
+        ctx.translate(x, y);
+        if (rot) ctx.rotate(rot);
+        const d = R * 2 + 1.5;
+        ctx.drawImage(spr, -d / 2, -d / 2, d, d);
+        ctx.restore();
+        return;
+      }
+      // Procedural lacquer disc fallback
       ctx.fillStyle = col; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Inner carved wood ring
       ctx.strokeStyle = 'rgba(244,236,218,.55)'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(x, y, R - 4.5, 0, Math.PI * 2); ctx.stroke();
-      // Ukiyo-e kanji stamp
       ctx.fillStyle = PAL.washi; ctx.font = 'bold 11px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(kanji, x, y + 0.5);
       ctx.restore();
@@ -3620,28 +3788,42 @@ body::before{
       ctx.translate(ox, oy);
       ctx.scale(sc, sc);
 
-      // Outer dark Edo lacquered wooden frame
-      ctx.fillStyle = '#5c3c24'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
+      // Outer dark Edo lacquered wooden frame with warm brass corner pins
+      ctx.fillStyle = '#54351e'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(8, 6, W - 16, H - 12, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PAL.ochreL; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.1;
+      [[15, 13], [W - 15, 13], [15, H - 13], [W - 15, H - 13]].forEach(([bx, by]) => {
+        ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
 
       // Polished hinoki wood bed
       const wood = ctx.createLinearGradient(LEFT, TOP, RIGHT, TOP);
-      wood.addColorStop(0, '#c7a26d'); wood.addColorStop(0.5, '#dbb984'); wood.addColorStop(1, '#c39c66');
+      wood.addColorStop(0, '#c8a36c'); wood.addColorStop(0.5, '#dfbe89'); wood.addColorStop(1, '#c39c65');
       ctx.fillStyle = wood;
       ctx.fillRect(LEFT, TOP, INNER_W, BOTTOM - TOP);
       ctx.strokeRect(LEFT, TOP, INNER_W, BOTTOM - TOP);
 
       // Subtle wood grain planks
-      ctx.strokeStyle = 'rgba(92,60,36,.16)'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(92,60,36,.15)'; ctx.lineWidth = 1.2;
       for (let x = LEFT + 26; x < RIGHT; x += 26) {
         ctx.beginPath(); ctx.moveTo(x, TOP); ctx.lineTo(x, BOTTOM); ctx.stroke();
+      }
+
+      // Burnt-wood Edo kamon inlay emblem centered on the hinoki playing deck
+      const inlay = Sprites.get('sjoel_inlay');
+      if (inlay) {
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        const sz = 166;
+        ctx.drawImage(inlay, W / 2 - sz / 2, 240 - sz / 2, sz, sz);
+        ctx.restore();
       }
 
       // Scoring pocket shaded interiors (above GATE_Y)
       const cNow = currentCounts();
       for (let g = 0; g < 4; g++) {
         const gx = LEFT + g * (INNER_W / 4);
-        ctx.fillStyle = g % 2 === 0 ? 'rgba(30,66,102,.14)' : 'rgba(199,60,42,.11)';
+        ctx.fillStyle = g % 2 === 0 ? 'rgba(30,66,102,.15)' : 'rgba(199,60,42,.12)';
         ctx.fillRect(gx, TOP, INNER_W / 4, GATE_Y - TOP);
       }
 
@@ -3651,7 +3833,7 @@ body::before{
       ctx.setLineDash([]);
 
       // Draw pucks already on board / inside pockets
-      pucks.forEach(p => drawPuck(ctx, p.x, p.y, p.col, p.kanji));
+      pucks.forEach((p, idx) => drawPuck(ctx, p.x, p.y, p.col, p.kanji, false, p.sprIdx ?? (idx % 4), p.rot || 0));
 
       // Draw 3 wooden divider posts
       DIVS.forEach(dx => {
@@ -3662,7 +3844,7 @@ body::before{
       });
 
       // Overhanging wooden gate arch bar (Edo vermilion + ochre plaques)
-      ctx.fillStyle = '#4f331e'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4;
+      ctx.fillStyle = '#4a2f1b'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 2.4;
       ctx.fillRect(LEFT - 4, GATE_Y - 12, INNER_W + 8, 18);
       ctx.strokeRect(LEFT - 4, GATE_Y - 12, INNER_W + 8, 18);
 
@@ -3670,14 +3852,14 @@ body::before{
         const cx = LEFT + (g + 0.5) * (INNER_W / 4);
         // Plaque
         ctx.fillStyle = GATE_VALS[g] === 4 ? PAL.verm : PAL.indigo;
-        ctx.strokeStyle = PAL.washi; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = PAL.ochreL; ctx.lineWidth = 1.5;
         ctx.fillRect(cx - 16, GATE_Y - 11, 32, 16);
         ctx.strokeRect(cx - 16, GATE_Y - 11, 32, 16);
         ctx.fillStyle = PAL.washi; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(GATE_VALS[g]), cx, GATE_Y - 3);
         // Pocket count pill below top edge
         if (cNow[g] > 0) {
-          ctx.fillStyle = 'rgba(244,236,218,.88)'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.2;
+          ctx.fillStyle = 'rgba(244,236,218,.9)'; ctx.strokeStyle = PAL.sumi; ctx.lineWidth = 1.2;
           ctx.fillRect(cx - 12, TOP + 3, 24, 15); ctx.strokeRect(cx - 12, TOP + 3, 24, 15);
           ctx.fillStyle = PAL.sumi; ctx.font = 'bold 10.5px monospace';
           ctx.fillText('×' + cNow[g], cx, TOP + 11);
@@ -3688,7 +3870,7 @@ body::before{
       if (!finished && pucksInHand > 0) {
         const idx = 30 - pucksInHand;
         // Aim dotted guideline
-        ctx.strokeStyle = 'rgba(199,60,42,.52)'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(199,60,42,.56)'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 6]);
         ctx.beginPath();
         ctx.moveTo(aimX, LAUNCH_Y - R);
         if (drag && drag.curY < drag.startY - 8) {
@@ -3698,7 +3880,7 @@ body::before{
           ctx.lineTo(aimX, GATE_Y + 12);
         }
         ctx.stroke(); ctx.setLineDash([]);
-        drawPuck(ctx, aimX, LAUNCH_Y, PUCK_COLS[idx % PUCK_COLS.length], KANJI[idx % KANJI.length], true);
+        drawPuck(ctx, aimX, LAUNCH_Y, PUCK_COLS[idx % PUCK_COLS.length], KANJI[idx % KANJI.length], true, idx % 4, 0);
       }
 
       // Power pulse meter on right rail after flick
